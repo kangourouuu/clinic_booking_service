@@ -1,4 +1,4 @@
-package drug
+package patient
 
 import (
 	"github.com/google/uuid"
@@ -11,4 +11,7 @@ type DrugReceipt struct {
 	DrugName          string    `json:"drug_name" bun:"drug_name"`
 	UsageInstructions string    `json:"usage_instructions" bun:"usage_instructions"`
 	Notes             string    `json:"notes" bun:"notes"`
+
+	QueueId      int           `bun:"queue_id"`
+	BookingQueue *BookingQueue `bun:"rel:belongs-to,join:queue_id=queue_id"`
 }
