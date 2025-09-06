@@ -22,7 +22,7 @@ func NewPaymentHandler(rbmqUsecase messagequeue.RabbitMQUsecase, paymentUsecase 
 		paymentUsecase: paymentUsecase}
 }
 
-var webhookSecret = "REDACTED"
+var webhookSecret = "your-webhook-secret-key"
 
 func (h *PaymentHandler) HandleWebHook(ctx *gin.Context) {
 	const MaxBodyBytes = int64(65536)
