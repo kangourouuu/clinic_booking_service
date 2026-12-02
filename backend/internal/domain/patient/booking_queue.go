@@ -38,8 +38,9 @@ type BookingQueue struct {
 	PaymentStatus PaymentStatus `json:"payment_status" bun:"payment_status,default:'waiting for payment'"`
 	BookingStatus BookingStatus `json:"booking_status" bun:"booking_status,default:'in progress'"`
 
-	AppointmentDate time.Time `json:"appointment" bun:"appointment,default:current_timestamp"`
-	CreatedAt       time.Time `json:"created_at" bun:"created_at,default:current_timestamp"`
+	AppointmentDate time.Time  `json:"appointment" bun:"appointment,default:current_timestamp"`
+	CreatedAt       time.Time  `json:"created_at" bun:"created_at,default:current_timestamp"`
+	PaymentDeadline *time.Time `json:"payment_deadline,omitempty" bun:"payment_deadline"`
 
 	DoctorId        *uuid.UUID `json:"doctor_id,omitempty" bun:"doctor_id,type:uuid"`
 	DoctorName      string     `json:"doctor_name,omitempty" bun:"doctor_name"`

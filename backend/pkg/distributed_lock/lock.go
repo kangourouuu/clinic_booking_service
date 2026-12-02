@@ -30,6 +30,9 @@ type RedisLocker struct {
 }
 
 func NewRedisLocker(client redis.Cmdable) *RedisLocker {
+	if typed, ok := client.(*redis.Client); ok && typed == nil {
+		client = nil
+	}
 	return &RedisLocker{client: client}
 }
 

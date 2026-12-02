@@ -28,7 +28,7 @@ func (r *adminRepository) GetByUsername(ctx context.Context, username string) (*
 	err := r.db.NewSelect().Model(admin).Where("username = ?", username).Scan(ctx)
 	if err != nil {
 		logrus.Errorf("Repository layer: %+v", err)
-		return nil ,err
+		return nil, err
 	}
 	return admin, nil
 }
@@ -41,14 +41,13 @@ func (r *adminRepository) migrate() error {
 	}
 
 	password := os.Getenv("ADMIN_PASSWORD")
-	logrus.Info(password)
 	admin := &staff.Admin{
 		Username: "admin",
 		Password: password,
 	}
 	_, err = r.db.NewInsert().Model(admin).Exec(context.Background())
 	if err != nil {
-		logrus.Errorf("Repository layer: %+v: ",err)
+		logrus.Errorf("Repository layer: %+v: ", err)
 		return err
 	}
 	return nil

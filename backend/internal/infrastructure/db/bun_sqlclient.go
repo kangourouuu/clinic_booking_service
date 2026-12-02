@@ -26,6 +26,7 @@ type DatabaseConnection interface {
 var DatabaseClient DatabaseConnection
 
 type DatabaseConfig struct {
+	DSN          string
 	Driver       string
 	Host         string
 	Port         int
@@ -63,8 +64,11 @@ func (c *BunDatabaseClient) Connect() error {
 		if sslMode == "" {
 			sslMode = "disable"
 		}
-		dsn := fmt.Sprintf("postgres://%s:%s@%s:%d/%s?sslmode=%s",
-			c.Username, c.Password, c.Host, c.Port, c.DB, sslMode)
+		dsn := c.DSN
+		if dsn == "" {
+			dsn = fmt.Sprintf("postgres://%s:%s@%s:%d/%s?sslmode=%s",
+				c.Username, c.Password, c.Host, c.Port, c.DB, sslMode)
+		}
 		pgconn := pgdriver.NewConnector(
 			pgdriver.WithDSN(dsn),
 			pgdriver.WithTimeout(c.Timeout),

@@ -8,10 +8,11 @@ import (
 )
 
 type BookingQueuePublish struct {
-	PatientId          uuid.UUID  `json:"patient_id"`
-	PatientName        string     `json:"patient_name,omitempty"`
-	PatientEmail       string     `json:"patient_email,omitempty"`
-	PatientPhoneNumber string     `json:"patient_phone_number,omitempty"`
+	QueueId            int       `json:"queue_id,omitempty"`
+	PatientId          uuid.UUID `json:"patient_id"`
+	PatientName        string    `json:"patient_name,omitempty"`
+	PatientEmail       string    `json:"patient_email,omitempty"`
+	PatientPhoneNumber string    `json:"patient_phone_number,omitempty"`
 
 	ServiceId   string  `json:"service_id"`
 	ServiceName string  `json:"service_name,omitempty"`
@@ -34,11 +35,11 @@ type BookingQueuePublish struct {
 }
 
 type BookingQueueResponse struct {
-	QueueId            int        `json:"queue_id"`
-	PatientId          uuid.UUID  `json:"patient_id"`
-	PatientName        string     `json:"patient_name,omitempty"`
-	PatientEmail       string     `json:"patient_email,omitempty"`
-	PatientPhoneNumber string     `json:"patient_phone_number,omitempty"`
+	QueueId            int       `json:"queue_id"`
+	PatientId          uuid.UUID `json:"patient_id"`
+	PatientName        string    `json:"patient_name,omitempty"`
+	PatientEmail       string    `json:"patient_email,omitempty"`
+	PatientPhoneNumber string    `json:"patient_phone_number,omitempty"`
 
 	ServiceName string  `json:"service_name,omitempty"`
 	ServiceCode string  `json:"service_code,omitempty"`

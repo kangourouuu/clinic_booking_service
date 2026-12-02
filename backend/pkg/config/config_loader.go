@@ -17,24 +17,20 @@ type MainConfig struct {
 }
 
 type Config struct {
-	Dir  string     `env:"CONFIG_DIR" envDefault:"config/config.yaml"`
+	Dir  string     `env:"CONFIG_DIR" envDefault:"config/config.production.yaml"`
 	Main MainConfig `mapstructure:"main"`
 }
 
 var AppConfig Config
 
 func InitConfig() error {
-	err := env.Parse(&AppConfig)
-	if err != nil {
-		fmt.Errorf("Failed to parse config: %s", err)
+	if err := env.Parse(&AppConfig); err != nil {
+		return fmt.Errorf("failed to parse config: %w", err)
 	}
 
 	viper.SetConfigFile(AppConfig.Dir)
 	if err := viper.ReadInConfig(); err != nil {
-		if _, ok := err.(viper.ConfigFileNotFoundError); ok {
-			fmt.Errorf("Not found config file: %v", ok)
-		}
-		fmt.Errorf("Failed to read config file: %s", err)
+		return fmt.Errorf("failed to read config file %s: %w", AppConfig.Dir, err)
 	}
 
 	AppConfig.Main.Port = viper.GetString("main.port")

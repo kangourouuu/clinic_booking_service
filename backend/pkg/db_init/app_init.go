@@ -21,7 +21,12 @@ func InitDatabase() error {
 		logrus.Errorf("Database is not enable")
 	}
 
+	if err := viper.BindEnv("db.password", "DB_PASSWORD"); err != nil {
+		return fmt.Errorf("failed to bind DB_PASSWORD: %w", err)
+	}
+
 	databaseConfig := db.DatabaseConfig{
+		DSN:          os.Getenv("DATABASE_URL"),
 		Driver:       "postgresql",
 		Host:         viper.GetString("db.host"),
 		Port:         viper.GetInt("db.port"),
@@ -48,7 +53,7 @@ func InitRedis() (*redis.RedisClient, error) {
 
 	// Check for REDIS_URL environment variable first
 	redisURL := os.Getenv("REDIS_URL")
-	
+
 	redisCfg := redis.RedisConfig{
 		URL:          redisURL,
 		Address:      viper.GetString("redis.addr"),
@@ -77,7 +82,7 @@ func InitRabbitMQ() (*rabbitmq.RabbitMQClient, error) {
 
 	// Check for RABBITMQ_URL environment variable first
 	rabbitmqURL := os.Getenv("RABBITMQ_URL")
-	
+
 	rabbitmqCfg := &rabbitmq.RabbitConfig{
 		URL:      rabbitmqURL,
 		User:     viper.GetString("rabbitmq.username"),

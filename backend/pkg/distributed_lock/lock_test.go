@@ -5,11 +5,19 @@ import (
 	"testing"
 	"time"
 
+	"github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestRedisLocker_NilClient(t *testing.T) {
-	locker := NewRedisLocker(nil)
+	assertBypassesLock(t, NewRedisLocker(nil))
+}
+
+func TestRedisLocker_TypedNilClient(t *testing.T) {
+	assertBypassesLock(t, NewRedisLocker((*redis.Client)(nil)))
+}
+
+func assertBypassesLock(t *testing.T, locker *RedisLocker) {
 	ctx := context.Background()
 
 	token, acquired, err := locker.Acquire(ctx, "test-resource", 5*time.Second)

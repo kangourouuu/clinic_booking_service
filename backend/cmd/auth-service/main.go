@@ -109,7 +109,7 @@ func main() {
 		}
 
 		adminGroup := apiGroup.Group("/admin")
-		adminGroup.Use(middleware.AuthMiddleware())
+		adminGroup.Use(middleware.AuthMiddleware(), middleware.RequireRole("admin"))
 		{
 			adminGroup.POST("/create-patient", patientH.CreatePatient)
 			adminGroup.POST("/create-nurse", nurseH.CreateNurse)
@@ -150,8 +150,8 @@ func main() {
 		{
 			doctorGroup.GET("/profile", doctorH.GetDoctorProfile)
 			doctorGroup.PUT("/:id", doctorH.UpdateDoctor)
-			doctorGroup.GET("/patients", patientH.GetPatients)
-			doctorGroup.GET("/patient/:id", patientH.GetPatientById)
+			doctorGroup.GET("/patients", middleware.RequireRole("doctor"), patientH.GetPatients)
+			doctorGroup.GET("/patient/:id", middleware.RequireRole("doctor"), patientH.GetPatientById)
 		}
 	}
 
