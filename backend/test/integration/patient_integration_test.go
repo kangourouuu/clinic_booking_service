@@ -21,6 +21,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"runtime/debug"
 	"testing"
 	"time"
@@ -45,7 +46,7 @@ func setUpTestDB(t *testing.T) *bun.DB {
 		Host:         "postgres",
 		Port:         5432,
 		Username:     "postgres",
-		Password:     "Quockhanh208@",
+		Password:     os.Getenv("TEST_DB_PASSWORD"),
 		DB:           "clinic_test",
 		PoolSize:     20,
 		DialTimeout:  30 * time.Second,

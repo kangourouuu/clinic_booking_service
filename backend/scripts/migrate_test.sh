@@ -1,4 +1,4 @@
 #!/bin/sh
-export DATABASE_URL=postgres://postgres:Quockhanh208@@postgres:5432/clinic_test?sslmode=disable
+export DATABASE_URL="${TEST_DATABASE_URL:?set TEST_DATABASE_URL}"
 # dùng migrate tool hoặc Bun migration
 go run ./cmd/main.go

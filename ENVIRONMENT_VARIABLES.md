@@ -184,11 +184,11 @@ If you want to enable Redis and RabbitMQ:
    ```bash
    # For Redis (Upstash or other providers)
    REDIS_URL=redis://default:password@host:port/db
-   # Example: redis://default:AWdmAAIncDE...@open-moray-26470.upstash.io:6379
+   # Example: redis://default:<token>@<redis-host>:6379
    
    # For RabbitMQ (CloudAMQP or other providers)
    RABBITMQ_URL=amqps://user:password@host:port/vhost
-   # Example: amqps://lucyqfxp:83DdUVqMGR...@armadillo.rmq.cloudamqp.com/lucyqfxp
+   # Example: amqps://<user>:<password>@<host>/<vhost>
    ```
 
 4. Alternatively, you can update the config file with individual components:

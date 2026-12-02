@@ -35,7 +35,7 @@ Checks run:
 
 ### 4. Plaintext secrets & default credentials committed in Helm values and `.env.example`
 - **Locations**: `helm/clinic/values.yaml:20-25`, `helm/clinic/templates/deployment-services.yaml:108`, `.env.example:6,21`, `docker-compose.microservices.yml:174` (also `backend/config/config.production.yaml:13` tracked in repo)
-- **Failure scenario**: `values.yaml` commits default JWT signing key `secretKey: "clinic-super-secret-key-change-in-production-2026"` and `postgresPassword: "Quockhanh208@"`; `deployment-services.yaml:108` hardcodes `amqp://guest:guest@...`. Deploying without overrides exposes JWT forgery and DB/broker access.
+- **Failure scenario**: `values.yaml` commits default JWT signing key `secretKey: "<redacted>"` and `postgresPassword: "<redacted>"`; `deployment-services.yaml:108` hardcodes `amqp://guest:guest@...`. Deploying without overrides exposes JWT forgery and DB/broker access.
 - **Minimal fix**: Remove default secret values from `values.yaml` (use `required` or `existingSecret`), move RabbitMQ credentials into `Secret`, and replace real-looking password in `.env.example` with placeholders.
 
 ### 5. Frontend unrouted in Helm Ingress & Stripe `FRONTEND_URL` points to unreachable addresses
