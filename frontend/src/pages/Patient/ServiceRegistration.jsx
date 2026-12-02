@@ -4,7 +4,6 @@ import Layout from '../../components/layout/Layout'
 import {
     User,
     Calendar,
-    Clock,
     Phone,
     Mail,
     MapPin,
@@ -14,7 +13,7 @@ import {
     Loader
 } from 'lucide-react'
 import { patientService } from '../../services/apiServices'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/auth-context'
 
 const ServiceRegistration = () => {
     const { user } = useAuth()

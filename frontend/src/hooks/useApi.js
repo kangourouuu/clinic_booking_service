@@ -6,30 +6,34 @@ export const useApi = (apiCall, dependencies = []) => {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
     const cancelTokenRef = useRef()
+    const apiCallRef = useRef(apiCall)
+    apiCallRef.current = apiCall
+    const depsKey = JSON.stringify(dependencies)
 
     const fetchData = useCallback(async (...args) => {
         try {
             setLoading(true)
             setError(null)
 
-            const result = await apiCall(...args)
+            const result = await apiCallRef.current(...args)
             setData(result)
         } catch (err) {
             setError(err)
         } finally {
             setLoading(false)
         }
-    }, dependencies)
+    }, [])
 
     useEffect(() => {
         fetchData()
+        const cancelToken = cancelTokenRef.current
 
         return () => {
-            if (cancelTokenRef.current) {
-                cancelTokenRef.current.cancel('Component unmounted')
+            if (cancelToken) {
+                cancelToken.cancel('Component unmounted')
             }
         }
-    }, [fetchData])
+    }, [fetchData, depsKey])
 
     const refetch = useCallback((...args) => {
         return fetchData(...args)
@@ -49,7 +53,7 @@ export const usePagination = (fetchFunction, initialPage = 1, initialLimit = 10)
     const [totalItems, setTotalItems] = useState(0)
     const [hasMore, setHasMore] = useState(false)
 
-    const fetchData = useCallback(async (currentPage = page, currentLimit = limit, reset = false) => {
+    const fetchData = useCallback(async (currentPage, currentLimit, reset = false) => {
         try {
             setLoading(true)
             setError(null)
@@ -71,11 +75,11 @@ export const usePagination = (fetchFunction, initialPage = 1, initialLimit = 10)
         } finally {
             setLoading(false)
         }
-    }, [fetchFunction, page, limit])
+    }, [fetchFunction])
 
     useEffect(() => {
         fetchData(1, limit, true)
-    }, [limit])
+    }, [fetchData, limit])
 
     const loadMore = useCallback(() => {
         if (!loading && hasMore) {

@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { User, Mail, Phone, Calendar, MapPin, Edit3, Save, X, Stethoscope, Award, Clock, Briefcase, GraduationCap } from 'lucide-react'
-import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/Card'
+import { Card, CardHeader, CardContent } from '../../components/ui/Card'
 import Button from '../../components/ui/Button'
 import Layout from '../../components/layout/Layout'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/auth-context'
+import { formatDate } from '../../utils/helpers'
 import { doctorService } from '../../services/apiServices'
 import toast from 'react-hot-toast'
 
@@ -32,7 +33,7 @@ const ProfileField = ({ icon, label, value, isEditing, name, onChange, type = 't
 )
 
 const DoctorProfile = () => {
-    const { user, updateUser } = useAuth()
+    const { updateUser } = useAuth()
     const [isEditing, setIsEditing] = useState(false)
     const [loading, setLoading] = useState(true)
     const [profileData, setProfileData] = useState(null)
@@ -130,17 +131,6 @@ const DoctorProfile = () => {
                                     <User className="h-16 w-16 text-gray-400" />
                                 )}
                             </div>
-                            {isEditing && (
-                                <>
-                                    <input
-                                        id="avatar-upload" type="file" accept="image/*" className="hidden"
-                                        onChange={(e) => e.target.files[0] && setAvatarFile(e.target.files[0])}
-                                    />
-                                    <label htmlFor="avatar-upload" className="absolute bottom-0 right-0 bg-primary-600 hover:bg-primary-700 text-white rounded-full p-2 shadow-lg cursor-pointer">
-                                        <Edit3 className="h-4 w-4" />
-                                    </label>
-                                </>
-                            )}
                         </div>
                         <div className="text-center md:text-left">
                             <h1 className="text-4xl font-bold text-gray-900">{profileData?.full_name}</h1>

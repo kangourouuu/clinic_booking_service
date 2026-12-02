@@ -1,6 +1,6 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Trash2, RefreshCw, TestTube } from 'lucide-react'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/auth-context'
 import toast from 'react-hot-toast'
 
 const TestModePanel = () => {
@@ -46,8 +46,7 @@ const TestModePanel = () => {
         window.location.href = '/patient/login'
     }
 
-    // Only show in development
-    if (process.env.NODE_ENV !== 'development') {
+    if (!import.meta.env.DEV) {
         return null
     }
 

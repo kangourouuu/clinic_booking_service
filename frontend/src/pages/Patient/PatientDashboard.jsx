@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { motion } from 'framer-motion'
 import Layout from '../../components/layout/Layout'
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/Card'
-import { Calendar, Clock, Stethoscope, CheckCircle, XCircle, AlertCircle, Loader, ArrowLeft, ArrowRight, User, Pill } from 'lucide-react'
+import { Card, CardContent, CardHeader } from '../../components/ui/Card'
+import { Calendar, Clock, CheckCircle, XCircle, AlertCircle, Loader, ArrowLeft, ArrowRight, User, Pill } from 'lucide-react'
 import { patientService } from '../../services/apiServices'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/auth-context'
 import toast from 'react-hot-toast'
 import Button from '../../components/ui/Button'
 
@@ -47,7 +47,8 @@ const PatientDashboard = () => {
 
     useEffect(() => {
         if (allBookings.length > 0) {
-            paginateBookings(currentPage)
+            const startIndex = (currentPage - 1) * PAGE_SIZE
+            setPaginatedBookings(allBookings.slice(startIndex, startIndex + PAGE_SIZE))
         }
     }, [allBookings, currentPage])
 
@@ -72,12 +73,6 @@ const PatientDashboard = () => {
         } finally {
             setLoading(false)
         }
-    }
-
-    const paginateBookings = (page) => {
-        const startIndex = (page - 1) * PAGE_SIZE
-        const endIndex = startIndex + PAGE_SIZE
-        setPaginatedBookings(allBookings.slice(startIndex, endIndex))
     }
 
     const handlePageChange = (newPage) => {

@@ -1,23 +1,16 @@
-import React, { useState } from 'react'
 import { motion } from 'framer-motion'
 import {
-    TrendingUp,
     DollarSign,
-    Users,
     Calendar,
     Clock,
     CheckCircle2,
     ArrowUpRight,
-    ArrowDownRight,
-    Award,
-    Activity,
     Stethoscope
 } from 'lucide-react'
 
 const AnalyticsDashboard = () => {
-    const [timeRange, setTimeRange] = useState('week') // 'today' | 'week' | 'month'
+    const timeRange = 'week'
 
-    // Mock live KPI stats
     const kpis = [
         {
             title: 'Tổng doanh thu',
@@ -80,32 +73,47 @@ const AnalyticsDashboard = () => {
 
     return (
         <div className="space-y-6">
-            {/* Top Bar with Time Filter */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h2 className="text-2xl font-black text-slate-900 tracking-tight">
-                        Tổng Quan Doanh Thu & Hiệu Suất Vận Hành
-                    </h2>
-                    <p className="text-xs sm:text-sm text-slate-500">
-                        Số liệu thống kê thời gian thực từ Stripe Gateway và hệ thống hàng đợi.
+                    <div className="flex flex-wrap items-center gap-2.5">
+                        <h2 className="text-2xl font-black text-slate-900 tracking-tight">
+                            Tổng Quan Doanh Thu & Hiệu Suất Vận Hành
+                        </h2>
+                        <span className="inline-flex items-center rounded-full border border-yellow-300 bg-yellow-100 px-2.5 py-0.5 text-xs font-bold text-yellow-800">
+                            Dữ liệu mẫu (Sample Data)
+                        </span>
+                    </div>
+                    <p className="text-xs sm:text-sm text-yellow-800">
+                        Dữ liệu minh họa (Sample Data) — đang chờ API thống kê thực tế.
                     </p>
                 </div>
-                <div className="inline-flex rounded-xl bg-slate-200/80 p-1 text-xs font-bold text-slate-600">
+                <div
+                    role="group"
+                    aria-label="Bộ lọc thời gian"
+                    title="Bộ lọc chưa khả dụng với dữ liệu mẫu"
+                    className="inline-flex rounded-xl bg-slate-200/80 p-1 text-xs font-bold text-slate-600"
+                >
                     <button
-                        onClick={() => setTimeRange('today')}
-                        className={`px-3 py-1.5 rounded-lg transition-colors ${timeRange === 'today' ? 'bg-white text-slate-900 shadow-sm' : ''}`}
+                        type="button"
+                        disabled
+                        aria-pressed={timeRange === 'today'}
+                        className={`cursor-not-allowed px-3 py-1.5 rounded-lg ${timeRange === 'today' ? 'bg-white text-slate-900 shadow-sm' : ''}`}
                     >
                         Hôm nay
                     </button>
                     <button
-                        onClick={() => setTimeRange('week')}
-                        className={`px-3 py-1.5 rounded-lg transition-colors ${timeRange === 'week' ? 'bg-white text-slate-900 shadow-sm' : ''}`}
+                        type="button"
+                        disabled
+                        aria-pressed={timeRange === 'week'}
+                        className={`cursor-not-allowed px-3 py-1.5 rounded-lg ${timeRange === 'week' ? 'bg-white text-slate-900 shadow-sm' : ''}`}
                     >
                         Tuần này
                     </button>
                     <button
-                        onClick={() => setTimeRange('month')}
-                        className={`px-3 py-1.5 rounded-lg transition-colors ${timeRange === 'month' ? 'bg-white text-slate-900 shadow-sm' : ''}`}
+                        type="button"
+                        disabled
+                        aria-pressed={timeRange === 'month'}
+                        className={`cursor-not-allowed px-3 py-1.5 rounded-lg ${timeRange === 'month' ? 'bg-white text-slate-900 shadow-sm' : ''}`}
                     >
                         Tháng này
                     </button>

@@ -1,26 +1,21 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
     Eye,
     EyeOff,
     Heart,
-    Lock,
-    Mail,
     User,
-    Phone,
-    Calendar,
     Upload,
     X,
-    Plus,
-    FileText
+    Plus
 } from 'lucide-react'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/auth-context'
 import { authService } from '../../services/apiServices'
 import Layout from '../../components/layout/Layout'
 import Button from '../../components/ui/Button'
 import { Input, Textarea, Select } from '../../components/ui/Input'
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/Card'
+import { Card, CardContent } from '../../components/ui/Card'
 import { resizeImage, isValidImageFile, formatFileSize } from '../../utils/helpers'
 import toast from 'react-hot-toast'
 

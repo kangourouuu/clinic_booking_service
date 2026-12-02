@@ -1,13 +1,14 @@
-import { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { motion } from 'framer-motion'
 import Layout from '../../components/layout/Layout'
-import { Users, Clock, User, FileText, CheckSquare, Wifi, WifiOff, RefreshCw, Shield, ListChecks, ClipboardList } from 'lucide-react'
+import { Users, Clock, User, FileText, CheckSquare, RefreshCw, ListChecks, ClipboardList } from 'lucide-react'
 import { nurseService } from '../../services/apiServices'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/auth-context'
 import useWebSocket from '../../hooks/useWebSocket'
+import { getWebSocketUrl } from '../../utils/ws-url'
 import toast from 'react-hot-toast'
 import Button from '../../components/ui/Button'
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/Card'
+import { Card, CardContent } from '../../components/ui/Card'
 
 const StatCard = ({ title, value, icon, color }) => (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="h-full" whileHover={{ y: -5 }}>
@@ -38,20 +39,21 @@ const NurseDashboard = () => {
     const [queues, setQueues] = useState([])
     const [loading, setLoading] = useState(true)
 
-    const wsUrl = process.env.NODE_ENV === 'development' ? 'ws://localhost:9000/api/nurse/queues' : `wss://${window.location.host}/api/nurse/queues`
+    const wsUrl = getWebSocketUrl('/api/nurse/queues')
 
     const handleWebSocketMessage = (data) => {
         if (typeof data === 'object' && data.type) {
             const sortQueues = (q) => q.sort((a, b) => a.queue_id - b.queue_id)
             switch (data.type) {
                 case 'queue_list':
-                case 'queue_updated':
+                case 'queue_updated': {
                     const sorted = sortQueues(data.data || [])
                     setQueues(sorted)
                     updateStats(sorted)
                     if (data.type === 'queue_updated') toast.info('Hàng đợi đã được cập nhật')
                     setLoading(false)
                     break
+                }
                 case 'queue_added':
                     setQueues(prev => sortQueues([...prev, data.queue]))
                     updateStats(prev => sortQueues([...prev, data.queue]))

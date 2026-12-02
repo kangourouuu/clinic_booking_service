@@ -9,7 +9,13 @@ export default defineConfig({
         open: false,
         proxy: {
             '/api': {
-                target: 'http://backend:9000',
+                target: 'http://api-gateway:8080',
+                changeOrigin: true,
+                secure: false,
+            },
+            '/ws': {
+                target: 'http://api-gateway:8080',
+                ws: true,
                 changeOrigin: true,
                 secure: false,
             }

@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { User, Mail, Phone, Calendar, MapPin, Edit3, Save, X, Heart, Plus, FileText, AlertTriangle, Users, Stethoscope } from 'lucide-react'
-import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/Card'
+import { Card, CardHeader, CardContent } from '../../components/ui/Card'
 import Button from '../../components/ui/Button'
 import Layout from '../../components/layout/Layout'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/auth-context'
 import { patientService, doctorService } from '../../services/apiServices'
 import toast from 'react-hot-toast'
 
@@ -38,7 +38,7 @@ const ProfileField = ({ icon, label, value, isEditing, name, onChange, type = 't
     </div>
 )
 
-const MedicalHistoryList = ({ title, items, fieldName, isEditing, onAdd, onRemove, placeholder, icon, color }) => (
+const MedicalHistoryList = ({ title, items, fieldName, isEditing, onAdd, onChange, onRemove, placeholder, icon, color }) => (
     <div>
         <label className="flex items-center text-sm font-medium text-gray-600 mb-2">
             {React.cloneElement(icon, { className: "h-4 w-4 mr-2 text-primary-600" })}
@@ -51,7 +51,8 @@ const MedicalHistoryList = ({ title, items, fieldName, isEditing, onAdd, onRemov
                         <input
                             type="text"
                             value={item}
-                            onChange={(e) => onAdd(fieldName, index, e.target.value)}
+                            placeholder={placeholder}
+                            onChange={(e) => onChange(fieldName, index, e.target.value)}
                             className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-primary-500 focus:border-primary-500"
                         />
                         <button type="button" onClick={() => onRemove(fieldName, index)} className="p-1 text-red-500 hover:text-red-700">
@@ -402,8 +403,8 @@ const PatientProfile = () => {
                                     <div className="pt-8 border-t">
                                         <SectionTitle icon={<AlertTriangle className="h-5 w-5 mr-2 text-blue-600" />} title="Tiền sử bệnh án" />
                                         <div className="space-y-6 mt-4">
-                                            <MedicalHistoryList title="Dị ứng thuốc" items={formData.drug_allergies} fieldName="drug_allergies" isEditing={isEditing} onAdd={addArrayItem} onRemove={removeArrayItem} icon={<AlertTriangle className="h-4 w-4 mr-2 text-red-500" />} color="red" />
-                                            <MedicalHistoryList title="Tiền sử điều trị" items={formData.disease_treatment_history} fieldName="disease_treatment_history" isEditing={isEditing} onAdd={addArrayItem} onRemove={removeArrayItem} icon={<FileText className="h-4 w-4 mr-2 text-yellow-600" />} color="yellow" />
+                                            <MedicalHistoryList title="Dị ứng thuốc" items={formData.drug_allergies} fieldName="drug_allergies" isEditing={isEditing} onAdd={addArrayItem} onChange={handleArrayChange} onRemove={removeArrayItem} icon={<AlertTriangle className="h-4 w-4 mr-2 text-red-500" />} color="red" />
+                                            <MedicalHistoryList title="Tiền sử điều trị" items={formData.disease_treatment_history} fieldName="disease_treatment_history" isEditing={isEditing} onAdd={addArrayItem} onChange={handleArrayChange} onRemove={removeArrayItem} icon={<FileText className="h-4 w-4 mr-2 text-yellow-600" />} color="yellow" />
                                             <ProfileField icon={<FileText className="h-4 w-4 mr-2 text-gray-400" />} label="Ghi chú khác" value={formData.other_history} isEditing={isEditing} name="other_history" onChange={handleInputChange} placeholder="Ghi chú khác..." children={isEditing && <textarea name="other_history" value={formData.other_history} onChange={handleInputChange} rows={3} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />} />
                                         </div>
                                     </div>

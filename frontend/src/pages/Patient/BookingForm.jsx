@@ -1,21 +1,14 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
 import Layout from '../../components/layout/Layout'
 import {
     Calendar as CalendarIcon,
-    Clock,
-    User,
     Stethoscope,
     CreditCard,
-    CheckCircle,
-    AlertCircle,
-    ChevronRight,
     ArrowLeft,
-    ShieldCheck,
-    Sparkles
+    ShieldCheck
 } from 'lucide-react'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/auth-context'
 import api from '../../services/api'
 import toast from 'react-hot-toast'
 import Button from '../../components/ui/Button'
@@ -62,17 +55,17 @@ const DOCTORS = [
     },
 ]
 
+const MISSING_SERVICE_MESSAGE = 'Vui lòng chọn dịch vụ từ danh mục trước khi đặt lịch.'
+
 const BookingForm = () => {
     const { serviceId } = useParams()
     const navigate = useNavigate()
     const { user } = useAuth()
 
-    const [service, setService] = useState({
-        service_id: serviceId || 'srv-general',
-        service_name: 'Khám Nội Tổng Quát & Tư Vấn Sức Khỏe',
-        service_code: 'MED-GEN-01',
-        cost: 250000
-    })
+    const hasServiceId = Boolean(serviceId && serviceId !== 'undefined')
+    const [service, setService] = useState(null)
+    const [serviceLoading, setServiceLoading] = useState(hasServiceId)
+    const [serviceError, setServiceError] = useState(hasServiceId ? null : MISSING_SERVICE_MESSAGE)
 
     const [selectedDoctor, setSelectedDoctor] = useState(DOCTORS[0])
     const [selectedDate, setSelectedDate] = useState(() => {
@@ -83,70 +76,105 @@ const BookingForm = () => {
     const [selectedTimeSlot, setSelectedTimeSlot] = useState('09:00')
     const [notes, setNotes] = useState('')
     const [loading, setLoading] = useState(false)
+    const submittingRef = useRef(false)
 
-    // Try fetching service info if serviceId provided
     useEffect(() => {
-        if (serviceId && serviceId !== 'undefined') {
-            api.get(`/v1/catalog/services/${serviceId}`)
-                .then(res => {
-                    if (res.data?.data) {
-                        setService(res.data.data)
-                    }
-                })
-                .catch(() => {
-                    // Fallback to default service
-                })
+        const handlePageShow = (event) => {
+            if (event.persisted) {
+                submittingRef.current = false
+                setLoading(false)
+            }
         }
-    }, [serviceId])
+        window.addEventListener('pageshow', handlePageShow)
+        return () => window.removeEventListener('pageshow', handlePageShow)
+    }, [])
+
+    useEffect(() => {
+        if (!hasServiceId) {
+            setService(null)
+            setServiceLoading(false)
+            setServiceError(MISSING_SERVICE_MESSAGE)
+            return undefined
+        }
+
+        let cancelled = false
+        setServiceLoading(true)
+        setServiceError(null)
+        api.get(`/v1/catalog/services/${serviceId}`)
+            .then((res) => {
+                if (cancelled) return
+                const data = res.data?.data
+                if (data) {
+                    setService(data)
+                } else {
+                    const message = 'Không tìm thấy thông tin dịch vụ.'
+                    setServiceError(message)
+                    toast.error(message)
+                }
+            })
+            .catch((err) => {
+                if (cancelled) return
+                const message = err.response?.data?.error || 'Không thể tải thông tin dịch vụ.'
+                setServiceError(message)
+                toast.error(message)
+            })
+            .finally(() => {
+                if (!cancelled) setServiceLoading(false)
+            })
+
+        return () => {
+            cancelled = true
+        }
+    }, [serviceId, hasServiceId])
 
     const handleBookingAndPayment = async () => {
+        if (submittingRef.current) return
+        if (!service) {
+            toast.error(serviceError || 'Vui lòng chọn dịch vụ khám!')
+            return
+        }
         if (!selectedDoctor || !selectedDate || !selectedTimeSlot) {
             toast.error('Vui lòng chọn đầy đủ bác sĩ, ngày khám và khung giờ!')
             return
         }
 
+        submittingRef.current = true
         setLoading(true)
-        const idempotencyKey = `book_${user?.id || 'guest'}_${service.service_id}_${selectedDate}_${selectedTimeSlot}_${Date.now()}`
+        let redirected = false
 
         try {
-            // Step 1: Create atomic booking in Booking Service with anti-race lock
-            const appointmentDateTime = new Date(`${selectedDate}T${selectedTimeSlot}:00Z`)
+            const appointmentDate = `${selectedDate}T${selectedTimeSlot}:00+07:00`
             const bookingPayload = {
-                patient_id: user?.id || user?.patient_id || '99999999-9999-9999-9999-999999999999',
+                patient_id: user?.id || user?.patient_id || '',
                 patient_name: user?.name || user?.full_name || 'Bệnh nhân',
-                patient_email: user?.email || 'patient@example.com',
-                patient_phone: user?.phone || user?.phone_number || '0901234567',
+                patient_email: user?.email || '',
+                patient_phone: user?.phone || user?.phone_number || '',
                 service_id: String(service.service_id),
                 service_name: service.service_name,
                 service_code: service.service_code,
                 service_cost: service.cost,
                 doctor_id: selectedDoctor.id,
                 doctor_name: selectedDoctor.name,
-                appointment_date: appointmentDateTime.toISOString(),
+                appointment_date: appointmentDate,
                 time_slot: selectedTimeSlot,
                 notes: notes
             }
 
             const bookingRes = await api.post('/v1/bookings', bookingPayload)
-            console.log('Booking reserved:', bookingRes.data)
 
-            // Step 2: Initialize Stripe Checkout session
             const checkoutPayload = {
-                patient_id: bookingPayload.patient_id,
+                booking_queue_id: bookingRes.data?.data?.queue_id,
                 patient_name: bookingPayload.patient_name,
                 patient_email: bookingPayload.patient_email,
                 patient_phone: bookingPayload.patient_phone,
                 service_id: bookingPayload.service_id,
-                service_name: bookingPayload.service_name,
-                service_code: bookingPayload.service_code,
-                cost: service.cost,
-                appointment_date: appointmentDateTime.toISOString(),
-                idempotency_key: idempotencyKey
+                appointment_date: appointmentDate,
             }
 
             const paymentRes = await api.post('/v1/payments/checkout', checkoutPayload)
             if (paymentRes.data?.data?.checkout_url) {
                 toast.success('Đặt chỗ thành công! Đang chuyển hướng đến cổng thanh toán bảo mật...')
+                redirected = true
                 window.location.href = paymentRes.data.data.checkout_url
             } else {
                 toast.success('Đặt chỗ thành công!')
@@ -157,7 +185,10 @@ const BookingForm = () => {
             const errMsg = error.response?.data?.error || error.message || 'Không thể tạo lịch hẹn'
             toast.error(errMsg)
         } finally {
-            setLoading(false)
+            if (!redirected) {
+                submittingRef.current = false
+                setLoading(false)
+            }
         }
     }
 
@@ -197,16 +228,31 @@ const BookingForm = () => {
                                 <CardHeader className="pb-3">
                                     <CardTitle className="text-base text-slate-800 flex items-center justify-between">
                                         <span>Dịch vụ đã chọn</span>
-                                        <span className="text-primary-600 font-bold text-lg font-mono">
-                                            {Number(service.cost).toLocaleString('vi-VN')} đ
-                                        </span>
+                                        {service && (
+                                            <span className="text-primary-600 font-bold text-lg font-mono">
+                                                {Number(service.cost).toLocaleString('vi-VN')} đ
+                                            </span>
+                                        )}
                                     </CardTitle>
                                 </CardHeader>
                                 <CardContent>
-                                    <div className="bg-primary-50/60 rounded-xl p-4 border border-primary-100/80">
-                                        <h3 className="font-bold text-slate-900 text-base">{service.service_name}</h3>
-                                        <p className="text-xs text-slate-500 mt-1">Mã dịch vụ: {service.service_code || 'MED-01'}</p>
-                                    </div>
+                                    {serviceLoading ? (
+                                        <p role="status" className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+                                            Đang tải thông tin dịch vụ...
+                                        </p>
+                                    ) : service ? (
+                                        <div className="bg-primary-50/60 rounded-xl p-4 border border-primary-100/80">
+                                            <h3 className="font-bold text-slate-900 text-base">{service.service_name}</h3>
+                                            <p className="text-xs text-slate-500 mt-1">Mã dịch vụ: {service.service_code || 'N/A'}</p>
+                                        </div>
+                                    ) : (
+                                        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
+                                            <p className="text-sm text-red-700">{serviceError || 'Không thể tải thông tin dịch vụ.'}</p>
+                                            <Button type="button" size="sm" variant="outline" onClick={() => navigate('/patient/service-registration')}>
+                                                Chọn dịch vụ
+                                            </Button>
+                                        </div>
+                                    )}
                                 </CardContent>
                             </Card>
 
@@ -350,7 +396,7 @@ const BookingForm = () => {
                                     <div className="pt-3 border-t border-slate-200 space-y-2">
                                         <div className="flex justify-between text-sm text-slate-600">
                                             <span>Phí dịch vụ</span>
-                                            <span>{Number(service.cost).toLocaleString('vi-VN')} đ</span>
+                                            <span>{service ? `${Number(service.cost).toLocaleString('vi-VN')} đ` : '—'}</span>
                                         </div>
                                         <div className="flex justify-between text-sm text-slate-600">
                                             <span>Phí đặt chỗ trực tuyến</span>
@@ -358,13 +404,14 @@ const BookingForm = () => {
                                         </div>
                                         <div className="flex justify-between text-lg font-black text-slate-900 pt-2 border-t border-slate-100">
                                             <span>Tổng thanh toán</span>
-                                            <span className="text-primary-600">{Number(service.cost).toLocaleString('vi-VN')} đ</span>
+                                            <span className="text-primary-600">{service ? `${Number(service.cost).toLocaleString('vi-VN')} đ` : '—'}</span>
                                         </div>
                                     </div>
 
                                     <Button
                                         onClick={handleBookingAndPayment}
                                         loading={loading}
+                                        disabled={!service || serviceLoading}
                                         className="w-full py-3.5 bg-primary-600 hover:bg-primary-700 text-white font-bold rounded-xl shadow-lg shadow-primary-600/20 flex items-center justify-center gap-2 mt-4"
                                     >
                                         <CreditCard className="w-5 h-5" />
