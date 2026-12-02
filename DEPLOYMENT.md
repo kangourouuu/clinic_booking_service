@@ -113,7 +113,7 @@ db:
   host: "ep-round-mountain-a1dg7qjn-pooler.ap-southeast-1.aws.neon.tech"
   port: 5432
   username: "neondb_owner"
-  password: "REDACTED"
+  password: "<neon-password>"
   database: "clinic_booking"
   sslmode: "require"
 ```
