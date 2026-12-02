@@ -133,7 +133,7 @@ func main() {
 		patientGroup.Use(middleware.AuthMiddleware())
 		{
 			patientGroup.GET("/profile", patientH.GetProfile)
-			patientGroup.PUT("/:id", patientH.UpdatePatient)
+			patientGroup.PUT("/:id", middleware.RequireOwnerOrAdmin("patient"), patientH.UpdatePatient)
 		}
 
 		// Nurse profile
@@ -141,7 +141,7 @@ func main() {
 		nurseGroup.Use(middleware.AuthMiddleware())
 		{
 			nurseGroup.GET("/profile", nurseH.GetNurseProfile)
-			nurseGroup.PUT("/:id", nurseH.UpdateNurse)
+			nurseGroup.PUT("/:id", middleware.RequireOwnerOrAdmin("nurse"), nurseH.UpdateNurse)
 		}
 
 		// Doctor profile & patient records
@@ -149,7 +149,7 @@ func main() {
 		doctorGroup.Use(middleware.AuthMiddleware())
 		{
 			doctorGroup.GET("/profile", doctorH.GetDoctorProfile)
-			doctorGroup.PUT("/:id", doctorH.UpdateDoctor)
+			doctorGroup.PUT("/:id", middleware.RequireOwnerOrAdmin("doctor"), doctorH.UpdateDoctor)
 			doctorGroup.GET("/patients", middleware.RequireRole("doctor"), patientH.GetPatients)
 			doctorGroup.GET("/patient/:id", middleware.RequireRole("doctor"), patientH.GetPatientById)
 		}
