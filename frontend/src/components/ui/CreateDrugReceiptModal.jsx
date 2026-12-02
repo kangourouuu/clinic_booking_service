@@ -275,7 +275,7 @@ const CreateDrugReceiptModal = ({ isOpen, onClose, queue, onReceiptCreated }) =>
                                             <button
                                                 type="button"
                                                 onClick={() => removeMedication(idx)}
-                                                className="text-slate-400 hover:text-red-500 p-1"
+                                                className="text-slate-400 hover:text-error-500 p-1"
                                             >
                                                 <Trash2 className="w-4 h-4" />
                                             </button>
@@ -331,7 +331,7 @@ const CreateDrugReceiptModal = ({ isOpen, onClose, queue, onReceiptCreated }) =>
                 {activeTab === 'preview' && (
                     <div className="space-y-4">
                         {/* Printable Document Box */}
-                        <div id="printable-prescription" className="p-6 bg-white border-2 border-slate-200 rounded-2xl shadow-inner text-slate-800 space-y-4 font-serif text-sm">
+                        <div id="printable-prescription" className="p-6 bg-white border-2 border-slate-200 rounded-lg shadow-inner text-slate-800 space-y-4 font-serif text-sm">
                             {/* Clinic Header */}
                             <div className="flex justify-between items-start border-b-2 border-slate-800 pb-3">
                                 <div>

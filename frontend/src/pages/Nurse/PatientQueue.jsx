@@ -3,7 +3,7 @@ import Layout from '../../components/layout/Layout'
 const PatientQueue = () => {
     return (
         <Layout>
-            <div className="min-h-screen bg-gradient-to-br from-primary-50 via-white to-primary-100 py-8">
+            <div className="min-h-screen bg-medical-hero py-8">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="text-center py-12">
                         <h1 className="text-3xl font-bold text-gray-900 mb-4">Hàng đợi bệnh nhân</h1>

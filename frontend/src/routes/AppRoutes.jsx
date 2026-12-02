@@ -53,7 +53,7 @@ const Unauthorized = lazy(() => import('../pages/Error/Unauthorized'))
 const QueueBoardPage = lazy(() => import('../pages/Home/QueueBoardPage'))
 
 const PageLoader = () => (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 via-white to-blue-50/30">
+    <div className="min-h-screen flex items-center justify-center bg-canvas">
         <Loading />
     </div>
 )
