@@ -94,6 +94,7 @@ func SetupRoutes(r *gin.RouterGroup, e *casbin.Enforcer, rbmqUsecase messagequeu
 	r.POST("/register", patientHandler.CreatePatient)
 
 	adminGroup := r.Group("/admin")
+	adminGroup.Use(middleware.AuthMiddleware(), middleware.RequireRole("admin"))
 	{
 		adminGroup.POST("/create-patient", patientHandler.CreatePatient)
 		adminGroup.POST("/create-service", serviceHandler.CreateService)
@@ -124,7 +125,7 @@ func SetupRoutes(r *gin.RouterGroup, e *casbin.Enforcer, rbmqUsecase messagequeu
 	{
 
 		patientGroup.GET("/profile", patientHandler.GetProfile)
-		patientGroup.PUT("/:id", patientHandler.UpdatePatient)
+		patientGroup.PUT("/:id", middleware.RequireOwnerOrAdmin("patient"), patientHandler.UpdatePatient)
 
 		patientGroup.GET("/history_booking", patientHandler.GetBookingQueuesByPatientId)
 		patientGroup.GET("/detail_booking", patientHandler.GetDetailBookingByQueueId)
@@ -142,7 +143,7 @@ func SetupRoutes(r *gin.RouterGroup, e *casbin.Enforcer, rbmqUsecase messagequeu
 	nurseGroup.Use(middleware.AuthMiddleware())
 	{
 		nurseGroup.GET("/profile", nurseHandler.GetNurseProfile)
-		nurseGroup.PUT("/:id", nurseHandler.UpdateNurse)
+		nurseGroup.PUT("/:id", middleware.RequireOwnerOrAdmin("nurse"), nurseHandler.UpdateNurse)
 		nurseGroup.GET("/queues", nurseHandler.GetAllBookingQueues)
 		nurseGroup.DELETE("/mark_complete", nurseHandler.MarkCompleteQueue)
 	}
@@ -153,7 +154,7 @@ func SetupRoutes(r *gin.RouterGroup, e *casbin.Enforcer, rbmqUsecase messagequeu
 	{
 		doctorGroup.GET("/patients", patientHandler.GetPatients)
 		doctorGroup.GET("/profile", doctorHandler.GetDoctorProfile)
-		doctorGroup.PUT("/:id", doctorHandler.UpdateDoctor)
+		doctorGroup.PUT("/:id", middleware.RequireOwnerOrAdmin("doctor"), doctorHandler.UpdateDoctor)
 		doctorGroup.GET("/patient/:id", patientHandler.GetPatientById)
 		doctorGroup.GET("/queues", nurseHandler.GetAllBookingQueues)
 		doctorGroup.POST("/create-receipt", doctorHandler.CreateDrugReceipt)

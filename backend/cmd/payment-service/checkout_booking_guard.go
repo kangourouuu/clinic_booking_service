@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"errors"
 	"net/http"
+	"strings"
 
 	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
@@ -18,6 +19,7 @@ var (
 	errBookingQueueNotFound = errors.New("booking queue not found")
 	errBookingNotOwned      = errors.New("booking queue belongs to another patient")
 	errBookingNotPending    = errors.New("booking queue is not pending payment")
+	errServiceMismatch      = errors.New("service_id does not match the booking")
 )
 
 type bookingQueueLookup interface {
@@ -36,27 +38,30 @@ func (l bunBookingQueueLookup) GetBookingQueue(ctx context.Context, queueID int)
 	return bq, nil
 }
 
-func verifyCheckoutBooking(ctx context.Context, lookup bookingQueueLookup, patientID string, queueID int) error {
+func verifyCheckoutBooking(ctx context.Context, lookup bookingQueueLookup, patientID string, queueID int, requestedServiceID string) (*patient.BookingQueue, error) {
 	callerID, err := uuid.Parse(patientID)
 	if err != nil {
-		return errInvalidPatientID
+		return nil, errInvalidPatientID
 	}
 
 	bq, err := lookup.GetBookingQueue(ctx, queueID)
 	if errors.Is(err, sql.ErrNoRows) {
-		return errBookingQueueNotFound
+		return nil, errBookingQueueNotFound
 	}
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	if bq.PatientId != callerID {
-		return errBookingNotOwned
+		return nil, errBookingNotOwned
 	}
 	if bq.BookingStatus != constants.BookingStatusPendingPayment {
-		return errBookingNotPending
+		return nil, errBookingNotPending
 	}
-	return nil
+	if requestedServiceID != "" && !strings.EqualFold(requestedServiceID, bq.ServiceId) {
+		return nil, errServiceMismatch
+	}
+	return bq, nil
 }
 
 func checkoutBookingRejection(err error) (int, string) {
@@ -69,6 +74,8 @@ func checkoutBookingRejection(err error) (int, string) {
 		return http.StatusForbidden, "Booking does not belong to you."
 	case errors.Is(err, errBookingNotPending):
 		return http.StatusConflict, "Booking is not awaiting payment."
+	case errors.Is(err, errServiceMismatch):
+		return http.StatusBadRequest, "service_id does not match the booking."
 	case errors.Is(err, errPaymentWindowClosed):
 		return http.StatusConflict, "Payment window has closed. Reopen the booking to pay."
 	default:

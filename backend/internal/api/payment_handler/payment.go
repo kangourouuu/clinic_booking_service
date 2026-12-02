@@ -35,11 +35,9 @@ func (h *PaymentHandler) HandleWebHook(ctx *gin.Context) {
 
 	sigHeader := ctx.Request.Header.Get("Stripe-Signature")
 	event, err := webhook.ConstructEventWithOptions(payload, sigHeader, webhookSecret, webhook.ConstructEventOptions{IgnoreAPIVersionMismatch: true})
-	logrus.Print(webhookSecret)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, errorsresponse.NewCustomErrResponse(http.StatusBadRequest, "invalid Signature"))
 		logrus.Info(sigHeader)
-		logrus.Info(webhookSecret)
 		logrus.Error(err)
 		return
 	}

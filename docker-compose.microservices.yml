@@ -21,7 +21,7 @@ services:
       - PAYMENT_SERVICE_URL=http://payment-service:9004
       - MEDICAL_SERVICE_URL=http://medical-service:9005
       - FRONTEND_URL=${FRONTEND_URL:-http://localhost:3000}
-      - SECRET_KEY=${SECRET_KEY:-dev-secret-key}
+      - SECRET_KEY=${SECRET_KEY:?SECRET_KEY must be set}
     depends_on:
       - auth-service
       - catalog-service
@@ -47,7 +47,7 @@ services:
       - DATABASE_URL=postgres://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/clinic?sslmode=disable
       - REDIS_URL=redis://redis:6379/0
       - CLOUDINARY_URL=${CLOUDINARY_URL:-}
-      - SECRET_KEY=${SECRET_KEY:-dev-secret-key}
+      - SECRET_KEY=${SECRET_KEY:?SECRET_KEY must be set}
     depends_on:
       postgres:
         condition: service_healthy
@@ -67,7 +67,7 @@ services:
     environment:
       - PORT=9002
       - DATABASE_URL=postgres://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/clinic?sslmode=disable
-      - SECRET_KEY=${SECRET_KEY:-dev-secret-key}
+      - SECRET_KEY=${SECRET_KEY:?SECRET_KEY must be set}
     depends_on:
       postgres:
         condition: service_healthy
@@ -89,7 +89,7 @@ services:
       - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
       - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173}
       - FRONTEND_URL=${FRONTEND_URL:-http://localhost:3000}
-      - SECRET_KEY=${SECRET_KEY:-dev-secret-key}
+      - SECRET_KEY=${SECRET_KEY:?SECRET_KEY must be set}
     depends_on:
       postgres:
         condition: service_healthy
@@ -115,7 +115,7 @@ services:
       - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-}
       - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:?STRIPE_WEBHOOK_SECRET must be set}
       - FRONTEND_URL=${FRONTEND_URL:-http://localhost:3000}
-      - SECRET_KEY=${SECRET_KEY:-dev-secret-key}
+      - SECRET_KEY=${SECRET_KEY:?SECRET_KEY must be set}
     depends_on:
       postgres:
         condition: service_healthy
@@ -135,7 +135,7 @@ services:
     environment:
       - PORT=9005
       - DATABASE_URL=postgres://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/clinic?sslmode=disable
-      - SECRET_KEY=${SECRET_KEY:-dev-secret-key}
+      - SECRET_KEY=${SECRET_KEY:?SECRET_KEY must be set}
     depends_on:
       postgres:
         condition: service_healthy
@@ -179,7 +179,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       POSTGRES_DB: clinic
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./backend/internal/infrastructure/db/create-database.sql:/docker-entrypoint-initdb.d/create-database.sql
@@ -196,7 +196,7 @@ services:
     container_name: clinic_redis
     restart: always
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
     healthcheck:
@@ -212,8 +212,8 @@ services:
     container_name: clinic_rabbitmq
     restart: always
     ports:
-      - "5672:5672"
-      - "15672:15672"
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
     healthcheck:

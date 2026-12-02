@@ -29,6 +29,26 @@ func RequireRole(roles ...string) gin.HandlerFunc {
 	}
 }
 
+func RequireOwnerOrAdmin(ownerRole string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		userID, role, err := GetUserInfoFromContext(c)
+		if err != nil {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication required."})
+			c.Abort()
+			return
+		}
+
+		isOwner := role == ownerRole && strings.EqualFold(userID, c.Param("id"))
+		if role != "admin" && !isOwner {
+			c.JSON(http.StatusForbidden, gin.H{"error": "Insufficient permissions."})
+			c.Abort()
+			return
+		}
+
+		c.Next()
+	}
+}
+
 func CanAccessPatientData(c *gin.Context, patientID string) bool {
 	userID, role, err := GetUserInfoFromContext(c)
 	if err != nil {

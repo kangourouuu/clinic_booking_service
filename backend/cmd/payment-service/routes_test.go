@@ -57,20 +57,20 @@ func withStripeKey(t *testing.T, key string) {
 
 func TestRefundRejectsUnauthenticated(t *testing.T) {
 	t.Setenv("SECRET_KEY", paymentTestSecret)
-	w := postJSON(t, "/api/v1/payments/refund", "", `{"payment_intent_id":"pi_1"}`, nil)
+	w := postJSON(t, "/api/v1/payments/refund", "", `{"queue_id":1}`, nil)
 	assert.Equal(t, http.StatusUnauthorized, w.Code)
 }
 
 func TestRefundRejectsPatientRole(t *testing.T) {
 	t.Setenv("SECRET_KEY", paymentTestSecret)
-	w := postJSON(t, "/api/v1/payments/refund", paymentToken(t, "patient-1", "patient"), `{"payment_intent_id":"pi_1"}`, nil)
+	w := postJSON(t, "/api/v1/payments/refund", paymentToken(t, "patient-1", "patient"), `{"queue_id":1}`, nil)
 	assert.Equal(t, http.StatusForbidden, w.Code)
 }
 
 func TestRefundAdminPassesRoleGateButNeedsStripeKey(t *testing.T) {
 	t.Setenv("SECRET_KEY", paymentTestSecret)
 	withStripeKey(t, "")
-	w := postJSON(t, "/api/v1/payments/refund", paymentToken(t, "admin-1", "admin"), `{"payment_intent_id":"pi_1"}`, nil)
+	w := postJSON(t, "/api/v1/payments/refund", paymentToken(t, "admin-1", "admin"), `{"queue_id":1}`, nil)
 	assert.Equal(t, http.StatusServiceUnavailable, w.Code)
 }
 
