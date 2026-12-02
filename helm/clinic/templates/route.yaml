@@ -6,6 +6,7 @@ metadata:
   labels:
     {{- include "clinic.labels" . | nindent 4 }}
 spec:
+  host: {{ required "openshift.route.host is required when openshift.route.enabled" .Values.openshift.route.host | quote }}
   path: /
   to:
     kind: Service
@@ -26,6 +27,7 @@ metadata:
   labels:
     {{- include "clinic.labels" . | nindent 4 }}
 spec:
+  host: {{ required "openshift.route.host is required when openshift.route.enabled" .Values.openshift.route.host | quote }}
   path: /api
   to:
     kind: Service
@@ -46,6 +48,7 @@ metadata:
   labels:
     {{- include "clinic.labels" . | nindent 4 }}
 spec:
+  host: {{ required "openshift.route.host is required when openshift.route.enabled" .Values.openshift.route.host | quote }}
   path: /ws
   to:
     kind: Service

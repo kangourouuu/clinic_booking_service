@@ -247,6 +247,7 @@ openshift:
   route:
     enabled: false
     name: clinic-route
+    host: ""
     targetService: frontend
     targetPort: 3000
     gatewayService: gateway-service
