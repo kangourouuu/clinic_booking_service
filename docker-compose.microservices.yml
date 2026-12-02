@@ -20,8 +20,8 @@ services:
       - BOOKING_SERVICE_URL=http://booking-service:9003
       - PAYMENT_SERVICE_URL=http://payment-service:9004
       - MEDICAL_SERVICE_URL=http://medical-service:9005
-      - FRONTEND_STATIC_DIR=/app/dist
-      - SECRET_KEY=${SECRET_KEY:-clinic-super-secret-key-change-in-production-2026}
+      - FRONTEND_URL=${FRONTEND_URL:-http://localhost:3000}
+      - SECRET_KEY=${SECRET_KEY:-dev-secret-key}
     depends_on:
       - auth-service
       - catalog-service
@@ -44,9 +44,10 @@ services:
     container_name: clinic_auth_service
     environment:
       - PORT=9001
-      - DATABASE_URL=postgres://postgres:Quockhanh208@@postgres:5432/clinic?sslmode=disable
+      - DATABASE_URL=postgres://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/clinic?sslmode=disable
       - REDIS_URL=redis://redis:6379/0
-      - SECRET_KEY=${SECRET_KEY:-clinic-super-secret-key-change-in-production-2026}
+      - CLOUDINARY_URL=${CLOUDINARY_URL:-}
+      - SECRET_KEY=${SECRET_KEY:-dev-secret-key}
     depends_on:
       postgres:
         condition: service_healthy
@@ -65,8 +66,8 @@ services:
     container_name: clinic_catalog_service
     environment:
       - PORT=9002
-      - DATABASE_URL=postgres://postgres:Quockhanh208@@postgres:5432/clinic?sslmode=disable
-      - SECRET_KEY=${SECRET_KEY:-clinic-super-secret-key-change-in-production-2026}
+      - DATABASE_URL=postgres://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/clinic?sslmode=disable
+      - SECRET_KEY=${SECRET_KEY:-dev-secret-key}
     depends_on:
       postgres:
         condition: service_healthy
@@ -83,10 +84,12 @@ services:
     container_name: clinic_booking_service
     environment:
       - PORT=9003
-      - DATABASE_URL=postgres://postgres:Quockhanh208@@postgres:5432/clinic?sslmode=disable
+      - DATABASE_URL=postgres://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/clinic?sslmode=disable
       - REDIS_URL=redis://redis:6379/0
       - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
-      - SECRET_KEY=${SECRET_KEY:-clinic-super-secret-key-change-in-production-2026}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173}
+      - FRONTEND_URL=${FRONTEND_URL:-http://localhost:3000}
+      - SECRET_KEY=${SECRET_KEY:-dev-secret-key}
     depends_on:
       postgres:
         condition: service_healthy
@@ -107,12 +110,12 @@ services:
     container_name: clinic_payment_service
     environment:
       - PORT=9004
-      - DATABASE_URL=postgres://postgres:Quockhanh208@@postgres:5432/clinic?sslmode=disable
+      - DATABASE_URL=postgres://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/clinic?sslmode=disable
       - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
       - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-}
-      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-}
-      - FRONTEND_URL=http://localhost:8080
-      - SECRET_KEY=${SECRET_KEY:-clinic-super-secret-key-change-in-production-2026}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:?STRIPE_WEBHOOK_SECRET must be set}
+      - FRONTEND_URL=${FRONTEND_URL:-http://localhost:3000}
+      - SECRET_KEY=${SECRET_KEY:-dev-secret-key}
     depends_on:
       postgres:
         condition: service_healthy
@@ -131,8 +134,8 @@ services:
     container_name: clinic_medical_service
     environment:
       - PORT=9005
-      - DATABASE_URL=postgres://postgres:Quockhanh208@@postgres:5432/clinic?sslmode=disable
-      - SECRET_KEY=${SECRET_KEY:-clinic-super-secret-key-change-in-production-2026}
+      - DATABASE_URL=postgres://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/clinic?sslmode=disable
+      - SECRET_KEY=${SECRET_KEY:-dev-secret-key}
     depends_on:
       postgres:
         condition: service_healthy
@@ -156,7 +159,9 @@ services:
       - /app/node_modules
     environment:
       - HOST=0.0.0.0
-      - VITE_API_BASE_URL=http://localhost:8080/api
+      - VITE_API_BASE_URL=/api
+    depends_on:
+      - api-gateway
     command: npm run dev
     restart: unless-stopped
     networks:
@@ -171,7 +176,7 @@ services:
     restart: always
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: Quockhanh208@
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       POSTGRES_DB: clinic
     ports:
       - "5432:5432"
