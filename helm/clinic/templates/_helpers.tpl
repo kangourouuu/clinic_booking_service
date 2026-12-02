@@ -41,3 +41,11 @@ Selector labels
 app.kubernetes.io/name: {{ include "clinic.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
+
+{{- define "clinic.secretName" -}}
+{{- if .Values.secrets.existingSecret -}}
+{{- .Values.secrets.existingSecret -}}
+{{- else -}}
+{{- printf "%s-secrets" (include "clinic.fullname" .) -}}
+{{- end -}}
+{{- end }}

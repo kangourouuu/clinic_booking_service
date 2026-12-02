@@ -13,7 +13,7 @@ services:
       - key: GO_ENV
         value: production
       - key: REDIS_URL
-        value: redis://default:REDACTED@open-moray-26470.upstash.io:6379
+        sync: false
       - key: RABBITMQ_URL
-        value: amqps://REDACTED:REDACTED@armadillo.rmq.cloudamqp.com/REDACTED
+        sync: false
     healthCheckPath: /api/health

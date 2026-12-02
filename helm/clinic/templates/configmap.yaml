@@ -5,6 +5,8 @@ metadata:
   labels:
     {{- include "clinic.labels" . | nindent 4 }}
 data:
+  FRONTEND_URL: {{ .Values.config.frontendUrl | quote }}
+  ALLOWED_ORIGINS: {{ .Values.config.allowedOrigins | default .Values.config.frontendUrl | quote }}
   POSTGRES_HOST: {{ .Values.config.postgresHost | quote }}
   POSTGRES_PORT: {{ .Values.config.postgresPort | quote }}
   POSTGRES_USER: {{ .Values.config.postgresUser | quote }}

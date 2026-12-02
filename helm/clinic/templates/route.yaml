@@ -6,12 +6,53 @@ metadata:
   labels:
     {{- include "clinic.labels" . | nindent 4 }}
 spec:
+  path: /
   to:
     kind: Service
     name: {{ .Values.openshift.route.targetService }}
     weight: 100
   port:
     targetPort: {{ .Values.openshift.route.targetPort }}
+  {{- if .Values.openshift.route.tls }}
+  tls:
+    termination: {{ .Values.openshift.route.tls.termination }}
+    insecureEdgeTerminationPolicy: {{ .Values.openshift.route.tls.insecureEdgeTerminationPolicy }}
+  {{- end }}
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: {{ .Values.openshift.route.name }}-api
+  labels:
+    {{- include "clinic.labels" . | nindent 4 }}
+spec:
+  path: /api
+  to:
+    kind: Service
+    name: {{ .Values.openshift.route.gatewayService }}
+    weight: 100
+  port:
+    targetPort: {{ .Values.openshift.route.gatewayPort }}
+  {{- if .Values.openshift.route.tls }}
+  tls:
+    termination: {{ .Values.openshift.route.tls.termination }}
+    insecureEdgeTerminationPolicy: {{ .Values.openshift.route.tls.insecureEdgeTerminationPolicy }}
+  {{- end }}
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: {{ .Values.openshift.route.name }}-ws
+  labels:
+    {{- include "clinic.labels" . | nindent 4 }}
+spec:
+  path: /ws
+  to:
+    kind: Service
+    name: {{ .Values.openshift.route.gatewayService }}
+    weight: 100
+  port:
+    targetPort: {{ .Values.openshift.route.gatewayPort }}
   {{- if .Values.openshift.route.tls }}
   tls:
     termination: {{ .Values.openshift.route.tls.termination }}

@@ -25,9 +25,13 @@ jobs:
         working-directory: ./backend
         run: go mod download
 
+      - name: Vet Go packages
+        working-directory: ./backend
+        run: go vet ./...
+
       - name: Run Go Unit Tests
         working-directory: ./backend
-        run: go test -v ./internal/... ./pkg/...
+        run: go test -race -v ./internal/... ./pkg/...
 
       - name: Build All Microservices Binaries
         working-directory: ./backend
@@ -39,6 +43,50 @@ jobs:
           go build -o /dev/null ./cmd/payment-service/main.go
           go build -o /dev/null ./cmd/medical-service/main.go
 
+  frontend-build-and-lint:
+    name: Frontend Build & Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: ./frontend
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: ./frontend
+        run: npm run build
+
+      - name: Lint frontend
+        working-directory: ./frontend
+        run: npm run lint
+
+  helm-lint:
+    name: Helm Lint & Template
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+
+      - name: Lint Helm chart
+        run: helm lint helm/clinic
+
+      - name: Template Helm chart
+        run: |
+          helm template clinic helm/clinic > /dev/null
+          helm template clinic helm/clinic --set openshift.route.enabled=true > /dev/null
+
   docker-compose-validation:
     name: Validate Docker Compose
     runs-on: ubuntu-latest
@@ -47,4 +95,6 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Validate Docker Compose Configuration
+        env:
+          STRIPE_WEBHOOK_SECRET: whsec_ci_validation_placeholder
         run: docker compose -f docker-compose.microservices.yml config
