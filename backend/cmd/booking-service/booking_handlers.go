@@ -18,6 +18,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+	"github.com/sirupsen/logrus"
 )
 
 type bookingHandlers struct {
@@ -109,7 +110,8 @@ func (h bookingHandlers) create(c *gin.Context) {
 	}
 
 	if err := h.bookingRepo.Create(c.Request.Context(), bq); err != nil {
-		c.JSON(http.StatusConflict, gin.H{"error": "Slot already reserved or booking conflict: " + err.Error()})
+		logrus.Errorf("Booking create failed for patient %s: %v", patientUUID, err)
+		c.JSON(http.StatusConflict, gin.H{"error": "Slot already reserved or booking conflict"})
 		return
 	}
 
