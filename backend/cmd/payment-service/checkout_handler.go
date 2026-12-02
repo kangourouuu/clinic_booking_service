@@ -17,12 +17,8 @@ import (
 )
 
 type checkoutRequest struct {
-	BookingQueueID  int    `json:"booking_queue_id"`
-	ServiceID       string `json:"service_id"`
-	PatientName     string `json:"patient_name"`
-	PatientEmail    string `json:"patient_email"`
-	PatientPhone    string `json:"patient_phone"`
-	AppointmentDate string `json:"appointment_date"`
+	BookingQueueID int    `json:"booking_queue_id"`
+	ServiceID      string `json:"service_id"`
 }
 
 type checkoutSessionCreator func(params *stripe.CheckoutSessionParams) (*stripe.CheckoutSession, error)
@@ -54,15 +50,17 @@ func (h paymentHandlers) checkout(c *gin.Context) {
 		return
 	}
 
-	serviceID, err := uuid.Parse(req.ServiceID)
+	bq, err := verifyCheckoutBooking(c.Request.Context(), h.bookingLookup, patientID, req.BookingQueueID, req.ServiceID)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid service ID"})
+		status, message := checkoutBookingRejection(err)
+		c.JSON(status, gin.H{"error": message})
 		return
 	}
 
-	if err := verifyCheckoutBooking(c.Request.Context(), h.bookingLookup, patientID, req.BookingQueueID); err != nil {
-		status, message := checkoutBookingRejection(err)
-		c.JSON(status, gin.H{"error": message})
+	serviceID, err := uuid.Parse(bq.ServiceId)
+	if err != nil {
+		logrus.Errorf("Booking %d has invalid service id %q: %v", bq.QueueId, bq.ServiceId, err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to verify booking."})
 		return
 	}
 
@@ -110,14 +108,14 @@ func (h paymentHandlers) checkout(c *gin.Context) {
 		Metadata: map[string]string{
 			"booking_queue_id":     strconv.Itoa(req.BookingQueueID),
 			"patient_id":           patientID,
-			"patient_name":         req.PatientName,
-			"patient_email":        req.PatientEmail,
-			"patient_phone_number": req.PatientPhone,
+			"patient_name":         bq.PatientName,
+			"patient_email":        bq.PatientEmail,
+			"patient_phone_number": bq.PatientPhoneNumber,
 			"service_id":           serviceID.String(),
 			"service_name":         service.ServiceName,
 			"service_code":         service.ServiceCode,
 			"service_cost":         fmt.Sprintf("%.2f", amount),
-			"appointment_date":     req.AppointmentDate,
+			"appointment_date":     bq.AppointmentDate.Format(time.RFC3339),
 		},
 		PaymentMethodTypes: []*string{
 			stripe.String("card"),

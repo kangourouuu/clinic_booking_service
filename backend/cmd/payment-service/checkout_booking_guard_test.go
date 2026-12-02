@@ -67,9 +67,14 @@ func (f *fakeBookingQueueLookup) ReleasePaymentDeadline(_ context.Context, queue
 
 func pendingBookingFor(patientID string) *patient.BookingQueue {
 	return &patient.BookingQueue{
-		QueueId:       checkoutQueueID,
-		PatientId:     uuid.MustParse(patientID),
-		BookingStatus: patient.BookingStatus(constants.BookingStatusPendingPayment),
+		QueueId:            checkoutQueueID,
+		PatientId:          uuid.MustParse(patientID),
+		PatientName:        "Nguyen Van A",
+		PatientEmail:       "a@example.com",
+		PatientPhoneNumber: "0900000000",
+		ServiceId:          checkoutServiceID,
+		AppointmentDate:    time.Date(2027, 1, 15, 8, 30, 0, 0, time.UTC),
+		BookingStatus:      patient.BookingStatus(constants.BookingStatusPendingPayment),
 	}
 }
 
@@ -98,8 +103,9 @@ func postCheckout(t *testing.T, lookup *fakeBookingQueueLookup, sub, role string
 
 func TestCheckoutOwnerOfPendingBookingPassesGuard(t *testing.T) {
 	lookup := &fakeBookingQueueLookup{rows: map[int]*patient.BookingQueue{checkoutQueueID: pendingBookingFor(checkoutOwnerID)}}
-	err := verifyCheckoutBooking(context.Background(), lookup, checkoutOwnerID, checkoutQueueID)
-	assert.NoError(t, err)
+	bq, err := verifyCheckoutBooking(context.Background(), lookup, checkoutOwnerID, checkoutQueueID, "")
+	require.NoError(t, err)
+	assert.Equal(t, checkoutServiceID, bq.ServiceId)
 }
 
 func TestCheckoutOtherPatientCannotPayForBooking(t *testing.T) {
@@ -152,6 +158,6 @@ func TestCheckoutLookupFailureIsServerError(t *testing.T) {
 
 func TestCheckoutGuardReturnsSentinelForWrongOwner(t *testing.T) {
 	lookup := &fakeBookingQueueLookup{rows: map[int]*patient.BookingQueue{checkoutQueueID: pendingBookingFor(checkoutOwnerID)}}
-	err := verifyCheckoutBooking(context.Background(), lookup, checkoutOtherID, checkoutQueueID)
+	_, err := verifyCheckoutBooking(context.Background(), lookup, checkoutOtherID, checkoutQueueID, "")
 	require.ErrorIs(t, err, errBookingNotOwned)
 }

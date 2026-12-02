@@ -51,6 +51,7 @@ func (r *bookingQueueRepository) ExpirePendingBooking(ctx context.Context, queue
 		Set("booking_status = ?", constants.BookingStatusExpired).
 		Where("queue_id = ?", queueId).
 		Where("booking_status = ?", constants.BookingStatusPendingPayment).
+		Where("payment_deadline IS NOT NULL AND payment_deadline <= now()").
 		Exec(ctx)
 	if err != nil {
 		logrus.Errorf("Repository layer: %v", err)

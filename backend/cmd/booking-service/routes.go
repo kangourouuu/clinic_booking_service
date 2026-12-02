@@ -26,9 +26,9 @@ func newRouter(h bookingHandlers, upgrader *websocket.Upgrader, staffHub, public
 	protected.GET("/nurse/queues", middleware.RequireRole("nurse"), queueSocketHandler(upgrader, staffHub, h.bookingUsecase, staffQueueView))
 	protected.GET("/doctor/queues", middleware.RequireRole("doctor"), queueSocketHandler(upgrader, staffHub, h.bookingUsecase, staffQueueView))
 
-	protected.POST("/v1/bookings", h.create)
-	protected.POST("/v1/bookings/:id/reopen", h.reopen)
-	protected.POST("/patient/register-service/:serviceId", h.create)
+	protected.POST("/v1/bookings", middleware.RequireRole("patient"), h.create)
+	protected.POST("/v1/bookings/:id/reopen", middleware.RequireRole("patient"), h.reopen)
+	protected.POST("/patient/register-service/:serviceId", middleware.RequireRole("patient"), h.create)
 	protected.GET("/v1/bookings/history", h.history)
 	protected.GET("/patient/history_booking", h.history)
 	protected.GET("/patient/detail_booking", h.detail)

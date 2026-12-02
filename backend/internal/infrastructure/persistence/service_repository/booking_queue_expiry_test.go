@@ -77,3 +77,48 @@ func TestExpireStalePendingBookingsHonorsPaymentDeadline(t *testing.T) {
 		})
 	}
 }
+
+func TestExpirePendingBookingOnlyExpiresAfterDeadlinePassed(t *testing.T) {
+	repo := openExpiryTestRepo(t)
+	now := time.Now()
+	passedDeadline := now.Add(-time.Minute)
+	liveDeadline := now.Add(10 * time.Minute)
+
+	cases := map[string]struct {
+		deadline *time.Time
+		expired  bool
+	}{
+		"reopened booking without deadline is left pending": {nil, false},
+		"live deadline is left pending":                     {&liveDeadline, false},
+		"passed deadline expires":                           {&passedDeadline, true},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			queueID := insertPendingBooking(t, repo, now.Add(-time.Hour), tc.deadline)
+
+			require.NoError(t, repo.ExpirePendingBooking(context.Background(), queueID))
+
+			got, err := repo.GetBookingQueueByID(context.Background(), queueID)
+			require.NoError(t, err)
+			if tc.expired {
+				assert.Equal(t, constants.BookingStatusExpired, string(got.BookingStatus))
+			} else {
+				assert.Equal(t, constants.BookingStatusPendingPayment, string(got.BookingStatus))
+			}
+		})
+	}
+}
+
+func TestExpirePendingBookingNeverTouchesPaidBooking(t *testing.T) {
+	repo := openExpiryTestRepo(t)
+	passedDeadline := time.Now().Add(-time.Minute)
+	queueID := insertPendingBooking(t, repo, time.Now().Add(-time.Hour), &passedDeadline)
+	_, err := repo.ConfirmPayment(context.Background(), queueID, "pi_paid")
+	require.NoError(t, err)
+
+	require.NoError(t, repo.ExpirePendingBooking(context.Background(), queueID))
+
+	got, err := repo.GetBookingQueueByID(context.Background(), queueID)
+	require.NoError(t, err)
+	assert.Equal(t, constants.BookingStatusWaiting, string(got.BookingStatus))
+}
