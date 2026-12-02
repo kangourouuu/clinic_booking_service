@@ -73,12 +73,8 @@ func (rbmq *rabbitMQUsecase) declareBookingTopology(ch *amqp091.Channel) error {
 		return fmt.Errorf("failed to declare main exchange: %w", err)
 	}
 
-	dlxArgs := amqp091.Table{
-		"x-dead-letter-exchange":    rabbitmq.DLXExchangeName,
-		"x-dead-letter-routing-key": rabbitmq.DLQRoutingKey,
-	}
-	if _, err := rbmq.uc.QueueDeclareWithArgs(ch, rabbitmq.QueueName, dlxArgs); err != nil {
-		return fmt.Errorf("failed to declare booking queue with DLX arguments, apply the one-time DLX policy migration: %w", err)
+	if _, err := rbmq.uc.QueueDeclare(ch, rabbitmq.QueueName); err != nil {
+		return fmt.Errorf("failed to declare booking queue: %w", err)
 	}
 
 	if err := rbmq.uc.QueueBind(ch, rabbitmq.QueueName, rabbitmq.ExchangeName, rabbitmq.ServiceRegisterEvent); err != nil {
