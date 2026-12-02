@@ -101,22 +101,63 @@ func TestCompletedPaymentForExpiredBookingIsRefundedWithoutPublishing(t *testing
 }
 
 func TestCompletedPaymentForBookingNoLongerPendingIsRefunded(t *testing.T) {
-	cases := map[string]patient.BookingStatus{
-		"cancelled": patient.BookingStatus(constants.BookingStatusCancelled),
-		"waiting":   patient.BookingStatus(constants.BookingStatusWaiting),
-		"completed": patient.BookingStatusCompleted,
+	cases := map[string]struct {
+		status         patient.BookingStatus
+		bookedIntentID string
+	}{
+		"cancelled":                      {patient.BookingStatus(constants.BookingStatusCancelled), ""},
+		"waiting on a different payment": {patient.BookingStatus(constants.BookingStatusWaiting), "pi_other"},
+		"completed":                      {patient.BookingStatusCompleted, ""},
 	}
-	for name, status := range cases {
+	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
 			refunds := &refundRecorder{}
+			lookup := bookingWithStatus(tc.status)
+			lookup.rows[checkoutQueueID].PaymentIntentId = tc.bookedIntentID
 			body, sig := completedCheckoutEvent(t, "42")
 
-			w := postWebhookTo(webhookRouterWith(bookingWithStatus(status), newRecordingEventStore(), refunds), body, sig)
+			w := postWebhookTo(webhookRouterWith(lookup, newRecordingEventStore(), refunds), body, sig)
 
 			assert.Equal(t, http.StatusOK, w.Code)
 			assert.Len(t, refunds.calls, 1)
 		})
 	}
+}
+
+func TestRedeliveredEventForAlreadyConfirmedPaymentIsNotRefunded(t *testing.T) {
+	statuses := map[string]patient.BookingStatus{
+		"waiting":   patient.BookingStatus(constants.BookingStatusWaiting),
+		"completed": patient.BookingStatusCompleted,
+	}
+	for name, status := range statuses {
+		t.Run(name, func(t *testing.T) {
+			refunds := &refundRecorder{}
+			store := newRecordingEventStore()
+			lookup := bookingWithStatus(status)
+			lookup.rows[checkoutQueueID].PaymentIntentId = refundTestIntentID
+			body, sig := completedCheckoutEvent(t, "42")
+
+			w := postWebhookTo(webhookRouterWith(lookup, store, refunds), body, sig)
+
+			assert.Empty(t, refunds.calls)
+			assert.Equal(t, http.StatusInternalServerError, w.Code)
+			assert.Contains(t, w.Body.String(), "Failed to publish booking update")
+			assert.Empty(t, store.processed)
+		})
+	}
+}
+
+func TestEventWithoutPaymentIntentNeverCountsAsAlreadyConfirmed(t *testing.T) {
+	refunds := &refundRecorder{}
+	lookup := bookingWithStatus(patient.BookingStatus(constants.BookingStatusWaiting))
+	body, sig := signedStripeEvent(t, string(stripe.EventTypeCheckoutSessionCompleted), map[string]any{
+		"id": refundTestSessionID, "object": "checkout.session", "metadata": checkoutSessionMetadata("42"),
+	})
+
+	w := postWebhookTo(webhookRouterWith(lookup, newRecordingEventStore(), refunds), body, sig)
+
+	assert.Equal(t, http.StatusOK, w.Code)
+	assert.Len(t, refunds.calls, 1)
 }
 
 func TestCompletedPaymentForMissingBookingIsRefunded(t *testing.T) {

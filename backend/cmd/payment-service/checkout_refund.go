@@ -27,12 +27,16 @@ func paidWithinPaymentWindow(bq *patient.BookingQueue, paidAt time.Time) bool {
 		!paidAt.After(*bq.PaymentDeadline)
 }
 
+func alreadyConfirmedWithIntent(bq *patient.BookingQueue, paymentIntentID string) bool {
+	return paymentIntentID != "" && bq.PaymentIntentId == paymentIntentID
+}
+
 func (h paymentHandlers) refundUnlessPaidInWindow(ctx context.Context, event stripe.Event, message *dtoqueue.BookingQueuePublish) (bool, error) {
 	bq, err := h.bookingLookup.GetBookingQueue(ctx, message.QueueId)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return false, err
 	}
-	if err == nil && paidWithinPaymentWindow(bq, time.Unix(event.Created, 0)) {
+	if err == nil && (alreadyConfirmedWithIntent(bq, message.PaymentIntentId) || paidWithinPaymentWindow(bq, time.Unix(event.Created, 0))) {
 		return false, nil
 	}
 
