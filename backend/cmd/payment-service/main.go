@@ -65,6 +65,7 @@ func main() {
 		rabbitMQClient: rabbitMQClient,
 		webhookSecret:  webhookSecret,
 		refundPayment:  issueStripeRefund,
+		refunds:        bunBookingRefundRecorder{db: dbClient},
 		deadlines:      bunPaymentDeadlineClaimer{db: dbClient},
 		createSession:  createStripeCheckoutSession,
 	}
@@ -102,6 +103,7 @@ type paymentHandlers struct {
 	rabbitMQClient *rabbitmq.RabbitMQClient
 	webhookSecret  string
 	refundPayment  refundIssuer
+	refunds        bookingRefundRecorder
 	deadlines      paymentDeadlineClaimer
 	createSession  checkoutSessionCreator
 }
