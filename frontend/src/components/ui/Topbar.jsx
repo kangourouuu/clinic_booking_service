@@ -1,13 +1,13 @@
 import { useContext } from 'react';
 import { ThemeContext } from '../../context/ThemeContext';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/auth-context';
 
 const Topbar = () => {
     const { theme, toggleTheme } = useContext(ThemeContext);
     const { logout } = useAuth();
 
     return (
-        <header className="bg-white dark:bg-gray-800 shadow-sm z-10">
+        <header className="bg-white dark:bg-gray-800 shadow-elevation-1 z-10">
             <div className="flex justify-between items-center p-4 ml-64">
                 <div className="flex items-center space-x-4">
                     <button

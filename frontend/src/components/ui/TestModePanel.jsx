@@ -1,6 +1,6 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Trash2, RefreshCw, TestTube } from 'lucide-react'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/auth-context'
 import toast from 'react-hot-toast'
 
 const TestModePanel = () => {
@@ -47,7 +47,7 @@ const TestModePanel = () => {
     }
 
     // Only show in development
-    if (process.env.NODE_ENV !== 'development') {
+    if (!import.meta.env.DEV) {
         return null
     }
 
@@ -56,7 +56,7 @@ const TestModePanel = () => {
             {/* Toggle Button */}
             <button
                 onClick={() => setIsVisible(!isVisible)}
-                className="bg-purple-600 hover:bg-purple-700 text-white p-3 rounded-full shadow-lg transition-all duration-200"
+                className="bg-teal-600 hover:bg-teal-700 text-white p-3 rounded-full shadow-elevation-2 transition-colors duration-base"
                 title="Test Mode Panel"
             >
                 <TestTube className="h-5 w-5" />
@@ -64,7 +64,7 @@ const TestModePanel = () => {
 
             {/* Panel */}
             {isVisible && (
-                <div className="absolute bottom-16 right-0 bg-white rounded-lg shadow-xl border p-4 w-64">
+                <div className="absolute bottom-16 right-0 bg-white rounded-lg shadow-elevation-2 border p-4 w-64">
                     <h3 className="font-bold text-gray-900 mb-3 flex items-center">
                         <TestTube className="h-4 w-4 mr-2" />
                         Test Mode Panel
@@ -73,7 +73,7 @@ const TestModePanel = () => {
                     <div className="space-y-2">
                         <button
                             onClick={openRoleSelector}
-                            className="w-full flex items-center justify-center px-3 py-2 bg-blue-500 hover:bg-blue-600 text-white text-sm rounded transition-colors duration-200"
+                            className="w-full flex items-center justify-center px-3 py-2 bg-primary-500 hover:bg-primary-600 text-white text-sm rounded transition-colors duration-base"
                         >
                             <RefreshCw className="h-4 w-4 mr-2" />
                             Chọn Role Khác
@@ -81,7 +81,7 @@ const TestModePanel = () => {
 
                         <button
                             onClick={logoutAndClear}
-                            className="w-full flex items-center justify-center px-3 py-2 bg-orange-500 hover:bg-orange-600 text-white text-sm rounded transition-colors duration-200"
+                            className="w-full flex items-center justify-center px-3 py-2 bg-warning-500 hover:bg-warning-600 text-white text-sm rounded transition-colors duration-base"
                         >
                             <Trash2 className="h-4 w-4 mr-2" />
                             Logout + Clear
@@ -89,7 +89,7 @@ const TestModePanel = () => {
 
                         <button
                             onClick={clearAllStorage}
-                            className="w-full flex items-center justify-center px-3 py-2 bg-red-500 hover:bg-red-600 text-white text-sm rounded transition-colors duration-200"
+                            className="w-full flex items-center justify-center px-3 py-2 bg-error-500 hover:bg-error-600 text-white text-sm rounded transition-colors duration-base"
                         >
                             <Trash2 className="h-4 w-4 mr-2" />
                             Clear All Storage

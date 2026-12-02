@@ -1,0 +1,257 @@
+global:
+  appName: clinic-booking
+  environment: production
+
+security:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  seccompProfile:
+    type: RuntimeDefault
+
+secrets:
+  existingSecret: ""
+  secretKey: ""
+  postgresPassword: ""
+  rabbitmqUser: ""
+  rabbitmqPassword: ""
+  stripeSecretKey: ""
+  stripeWebhookSecret: ""
+  cloudinaryUrl: ""
+
+config:
+  frontendUrl: "http://clinic.local"
+  allowedOrigins: "http://clinic.local"
+  postgresHost: "clinic-postgres"
+  postgresPort: 5432
+  postgresUser: "postgres"
+  postgresDatabase: "clinic"
+  postgresSslMode: "disable"
+  redisHost: "clinic-redis"
+  redisPort: 6379
+  rabbitmqHost: "clinic-rabbitmq"
+  rabbitmqPort: 5672
+
+gateway:
+  enabled: true
+  name: gateway-service
+  replicaCount: 2
+  image:
+    repository: clinic/gateway-service
+    tag: "1.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 8080
+  resources:
+    limits:
+      cpu: 250m
+      memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
+
+services:
+  auth:
+    enabled: true
+    name: auth-service
+    port: 9001
+    replicaCount: 2
+    image:
+      repository: clinic/auth-service
+      tag: "1.0.0"
+      pullPolicy: IfNotPresent
+    resources:
+      limits:
+        cpu: 200m
+        memory: 256Mi
+      requests:
+        cpu: 50m
+        memory: 64Mi
+
+  catalog:
+    enabled: true
+    name: catalog-service
+    port: 9002
+    replicaCount: 2
+    image:
+      repository: clinic/catalog-service
+      tag: "1.0.0"
+      pullPolicy: IfNotPresent
+    resources:
+      limits:
+        cpu: 200m
+        memory: 256Mi
+      requests:
+        cpu: 50m
+        memory: 64Mi
+
+  booking:
+    enabled: true
+    name: booking-service
+    port: 9003
+    replicaCount: 2
+    image:
+      repository: clinic/booking-service
+      tag: "1.0.0"
+      pullPolicy: IfNotPresent
+    resources:
+      limits:
+        cpu: 300m
+        memory: 512Mi
+      requests:
+        cpu: 100m
+        memory: 128Mi
+    autoscaling:
+      enabled: true
+      minReplicas: 2
+      maxReplicas: 8
+      targetCPUUtilizationPercentage: 75
+
+  payment:
+    enabled: true
+    name: payment-service
+    port: 9004
+    replicaCount: 2
+    image:
+      repository: clinic/payment-service
+      tag: "1.0.0"
+      pullPolicy: IfNotPresent
+    resources:
+      limits:
+        cpu: 200m
+        memory: 256Mi
+      requests:
+        cpu: 50m
+        memory: 64Mi
+
+  medical:
+    enabled: true
+    name: medical-service
+    port: 9005
+    replicaCount: 2
+    image:
+      repository: clinic/medical-service
+      tag: "1.0.0"
+      pullPolicy: IfNotPresent
+    resources:
+      limits:
+        cpu: 200m
+        memory: 256Mi
+      requests:
+        cpu: 50m
+        memory: 64Mi
+
+frontend:
+  enabled: true
+  name: frontend
+  replicaCount: 2
+  image:
+    repository: clinic/frontend
+    tag: "1.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 3000
+  resources:
+    limits:
+      cpu: 150m
+      memory: 128Mi
+    requests:
+      cpu: 30m
+      memory: 32Mi
+
+postgres:
+  enabled: true
+  name: clinic-postgres
+  image: postgres:16.4-alpine
+  port: 5432
+  persistence:
+    enabled: true
+    storageClass: ""
+    accessMode: ReadWriteOnce
+    size: 2Gi
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+
+redis:
+  enabled: true
+  name: clinic-redis
+  image: redis:7.4-alpine
+  port: 6379
+  persistence:
+    enabled: true
+    storageClass: ""
+    accessMode: ReadWriteOnce
+    size: 1Gi
+  resources:
+    limits:
+      cpu: 200m
+      memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
+
+rabbitmq:
+  enabled: true
+  name: clinic-rabbitmq
+  image: rabbitmq:3.13-management-alpine
+  amqpPort: 5672
+  mgmtPort: 15672
+  persistence:
+    enabled: true
+    storageClass: ""
+    accessMode: ReadWriteOnce
+    size: 2Gi
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+  hosts:
+    - host: clinic.local
+      paths:
+        - path: /api
+          pathType: Prefix
+          targetService: gateway-service
+          targetPort: 8080
+        - path: /ws
+          pathType: Prefix
+          targetService: gateway-service
+          targetPort: 8080
+        - path: /
+          pathType: Prefix
+          targetService: frontend
+          targetPort: 3000
+  tls: []
+
+openshift:
+  route:
+    enabled: false
+    name: clinic-route
+    host: ""
+    targetService: frontend
+    targetPort: 3000
+    gatewayService: gateway-service
+    gatewayPort: 8080
+    tls:
+      termination: edge
+      insecureEdgeTerminationPolicy: Redirect

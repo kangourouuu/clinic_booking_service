@@ -1,0 +1,15 @@
+{
+  "policies": [
+    {
+      "vhost": "/",
+      "name": "booking-dlx",
+      "pattern": "^booking_queue$",
+      "apply-to": "queues",
+      "priority": 0,
+      "definition": {
+        "dead-letter-exchange": "booking_dlx",
+        "dead-letter-routing-key": "booking.dlq"
+      }
+    }
+  ]
+}
