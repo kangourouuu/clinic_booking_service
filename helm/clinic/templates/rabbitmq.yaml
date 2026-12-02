@@ -1,4 +1,17 @@
 {{- if .Values.rabbitmq.enabled -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.rabbitmq.name }}-definitions
+  labels:
+    {{- include "clinic.labels" . | nindent 4 }}
+    app.kubernetes.io/component: rabbitmq
+data:
+  definitions.json: |
+    {{- .Files.Get "files/rabbitmq/definitions.json" | nindent 4 }}
+  90-definitions.conf: |
+    {{- .Files.Get "files/rabbitmq/90-definitions.conf" | nindent 4 }}
+---
 {{- if .Values.rabbitmq.persistence.enabled }}
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -38,6 +51,8 @@ spec:
       app.kubernetes.io/component: rabbitmq
   template:
     metadata:
+      annotations:
+        checksum/definitions: {{ .Files.Get "files/rabbitmq/definitions.json" | sha256sum }}
       labels:
         app.kubernetes.io/name: {{ include "clinic.name" . }}
         app.kubernetes.io/instance: {{ .Release.Name }}
@@ -80,19 +95,30 @@ spec:
                 - check_running
             initialDelaySeconds: 10
             periodSeconds: 10
-          {{- if .Values.rabbitmq.persistence.enabled }}
           volumeMounts:
+            - name: rabbitmq-definitions
+              mountPath: /etc/rabbitmq/definitions.json
+              subPath: definitions.json
+              readOnly: true
+            - name: rabbitmq-definitions
+              mountPath: /etc/rabbitmq/conf.d/90-definitions.conf
+              subPath: 90-definitions.conf
+              readOnly: true
+            {{- if .Values.rabbitmq.persistence.enabled }}
             - name: rabbitmq-data
               mountPath: /var/lib/rabbitmq
-          {{- end }}
+            {{- end }}
           resources:
             {{- toYaml .Values.rabbitmq.resources | nindent 12 }}
-      {{- if .Values.rabbitmq.persistence.enabled }}
       volumes:
+        - name: rabbitmq-definitions
+          configMap:
+            name: {{ .Values.rabbitmq.name }}-definitions
+        {{- if .Values.rabbitmq.persistence.enabled }}
         - name: rabbitmq-data
           persistentVolumeClaim:
             claimName: {{ .Values.rabbitmq.name }}-pvc
-      {{- end }}
+        {{- end }}
 ---
 apiVersion: v1
 kind: Service

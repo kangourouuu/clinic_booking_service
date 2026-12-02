@@ -216,6 +216,8 @@ services:
       - "127.0.0.1:15672:15672"
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
+      - ./helm/clinic/files/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro
+      - ./helm/clinic/files/rabbitmq/90-definitions.conf:/etc/rabbitmq/conf.d/90-definitions.conf:ro
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 10s
