@@ -10,7 +10,7 @@ const NowServingPanel = ({ nowServing }) => (
                 ĐANG PHỤC VỤ • NOW SERVING
             </h2>
             <span className="text-sm text-ink-muted">
-                Phòng khám: <strong className="text-ink">{nowServing?.room_number || 'Phòng 101'}</strong>
+                Phòng khám: <strong className="text-ink">{nowServing?.room_number || '—'}</strong>
             </span>
         </div>
 
@@ -42,7 +42,7 @@ const NowServingPanel = ({ nowServing }) => (
                 <span className="rounded-md bg-primary-100 p-2.5 text-primary-700"><Stethoscope className="h-6 w-6" aria-hidden="true" /></span>
                 <div>
                     <p className="text-xs font-semibold uppercase text-ink-muted">Bác sĩ phụ trách</p>
-                    <p className="text-base font-bold">{nowServing?.doctor_name || 'BS. Nguyễn Văn A (CKI)'}</p>
+                    <p className="text-base font-bold">{nowServing?.doctor_name || '—'}</p>
                 </div>
             </div>
             <div className="text-right">
