@@ -182,7 +182,7 @@ const ServiceRegistration = () => {
 
     return (
         <Layout>
-            <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-6">
+            <div className="min-h-screen bg-primary-50 p-6">
                 <div className="max-w-4xl mx-auto">
                     {/* Header */}
                     <motion.div
@@ -196,8 +196,8 @@ const ServiceRegistration = () => {
                         <p className="text-lg text-gray-600 mb-4">
                             Chọn dịch vụ phù hợp với nhu cầu của bạn
                         </p>
-                        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 max-w-2xl mx-auto">
-                            <p className="text-sm text-yellow-800 font-medium">
+                        <div className="bg-warning-50 border border-warning-200 rounded-lg p-3 max-w-2xl mx-auto">
+                            <p className="text-sm text-warning-800 font-medium">
                                 💡 Lưu ý: Đây chỉ là chi phí khám cơ bản của dịch vụ đăng kí, chưa bao gồm các dịch vụ chuyên sâu
                             </p>
                         </div>
@@ -208,9 +208,9 @@ const ServiceRegistration = () => {
                         <motion.div
                             initial={{ opacity: 0, y: -10 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className="mb-6 bg-green-50 border border-green-200 rounded-xl p-4"
+                            className="mb-6 bg-success-50 border border-success-200 rounded-xl p-4"
                         >
-                            <div className="flex items-center space-x-2 text-green-800">
+                            <div className="flex items-center space-x-2 text-success-800">
                                 <Check className="h-5 w-5" />
                                 <span className="font-medium">Đăng ký dịch vụ thành công!</span>
                             </div>
@@ -225,7 +225,7 @@ const ServiceRegistration = () => {
                             transition={{ delay: 0.2 }}
                             className="lg:col-span-1"
                         >
-                            <div className="bg-white rounded-xl shadow-lg p-6">
+                            <div className="bg-white rounded-xl shadow-elevation-2 p-6">
                                 <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center">
                                     <User className="h-5 w-5 mr-2" />
                                     Thông Tin Bệnh Nhân
@@ -233,7 +233,7 @@ const ServiceRegistration = () => {
 
                                 <div className="space-y-4">
                                     <div className="flex items-center space-x-3">
-                                        <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center">
+                                        <div className="w-12 h-12 bg-primary-500 rounded-full flex items-center justify-center">
                                             <User className="h-6 w-6 text-white" />
                                         </div>
                                         <div>
@@ -284,7 +284,7 @@ const ServiceRegistration = () => {
                             transition={{ delay: 0.3 }}
                             className="lg:col-span-2"
                         >
-                            <div className="bg-white rounded-xl shadow-lg p-6">
+                            <div className="bg-white rounded-xl shadow-elevation-2 p-6">
                                 <h2 className="text-xl font-bold text-gray-900 mb-6">
                                     Chọn Dịch Vụ
                                 </h2>
@@ -300,7 +300,7 @@ const ServiceRegistration = () => {
                                                 value={selectedCategory}
                                                 onChange={(e) => setSelectedCategory(e.target.value)}
                                                 disabled={loading.categories}
-                                                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white ${errors.category ? 'border-red-500' : 'border-gray-300'
+                                                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent appearance-none bg-white ${errors.category ? 'border-error-500' : 'border-gray-300'
                                                     }`}
                                             >
                                                 <option value="">
@@ -316,10 +316,10 @@ const ServiceRegistration = () => {
                                                     ))
                                                 )}
                                             </select>
-                                            <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                                            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
                                         </div>
                                         {errors.category && (
-                                            <p className="text-red-500 text-sm mt-1">{errors.category}</p>
+                                            <p className="text-error-500 text-sm mt-1">{errors.category}</p>
                                         )}
                                     </div>
 
@@ -333,7 +333,7 @@ const ServiceRegistration = () => {
                                                 value={selectedSubcategory}
                                                 onChange={(e) => setSelectedSubcategory(e.target.value)}
                                                 disabled={!selectedCategory || loading.subcategories}
-                                                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white ${errors.subcategory ? 'border-red-500' : 'border-gray-300'
+                                                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent appearance-none bg-white ${errors.subcategory ? 'border-error-500' : 'border-gray-300'
                                                     } ${!selectedCategory ? 'bg-gray-100' : ''}`}
                                             >
                                                 <option value="">
@@ -354,10 +354,10 @@ const ServiceRegistration = () => {
                                                     ))
                                                 )}
                                             </select>
-                                            <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                                            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
                                         </div>
                                         {errors.subcategory && (
-                                            <p className="text-red-500 text-sm mt-1">{errors.subcategory}</p>
+                                            <p className="text-error-500 text-sm mt-1">{errors.subcategory}</p>
                                         )}
                                     </div>
 
@@ -371,7 +371,7 @@ const ServiceRegistration = () => {
                                                 value={selectedService}
                                                 onChange={(e) => setSelectedService(e.target.value)}
                                                 disabled={!selectedSubcategory || loading.services}
-                                                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white ${errors.service ? 'border-red-500' : 'border-gray-300'
+                                                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent appearance-none bg-white ${errors.service ? 'border-error-500' : 'border-gray-300'
                                                     } ${!selectedSubcategory ? 'bg-gray-100' : ''}`}
                                             >
                                                 <option value="">
@@ -392,10 +392,10 @@ const ServiceRegistration = () => {
                                                     ))
                                                 )}
                                             </select>
-                                            <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                                            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
                                         </div>
                                         {errors.service && (
-                                            <p className="text-red-500 text-sm mt-1">{errors.service}</p>
+                                            <p className="text-error-500 text-sm mt-1">{errors.service}</p>
                                         )}
                                     </div>
 
@@ -408,10 +408,10 @@ const ServiceRegistration = () => {
                                             type="date" // Change type to date
                                             value={appointmentDate}
                                             onChange={(e) => setAppointmentDate(e.target.value)}
-                                            className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.appointmentDate ? 'border-red-500' : 'border-gray-300'}`}
+                                            className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent ${errors.appointmentDate ? 'border-error-500' : 'border-gray-300'}`}
                                         />
                                         {errors.appointmentDate && (
-                                            <p className="text-red-500 text-sm mt-1">{errors.appointmentDate}</p>
+                                            <p className="text-error-500 text-sm mt-1">{errors.appointmentDate}</p>
                                         )}
                                     </div>
 
@@ -420,17 +420,17 @@ const ServiceRegistration = () => {
                                         <motion.div
                                             initial={{ opacity: 0, y: 10 }}
                                             animate={{ opacity: 1, y: 0 }}
-                                            className="bg-blue-50 border border-blue-200 rounded-lg p-4"
+                                            className="bg-primary-50 border border-primary-200 rounded-lg p-4"
                                         >
-                                            <h3 className="font-medium text-blue-900 mb-2">Chi tiết dịch vụ:</h3>
+                                            <h3 className="font-medium text-primary-900 mb-2">Chi tiết dịch vụ:</h3>
                                             <div className="grid grid-cols-2 gap-4 text-sm">
                                                 <div>
-                                                    <span className="text-blue-700">Mã dịch vụ:</span>
+                                                    <span className="text-primary-700">Mã dịch vụ:</span>
                                                     <span className="ml-2 font-medium">{selectedServiceDetails.service_code}</span>
                                                 </div>
                                                 <div>
-                                                    <span className="text-blue-700">Chi phí:</span>
-                                                    <span className="ml-2 font-medium text-green-600">
+                                                    <span className="text-primary-700">Chi phí:</span>
+                                                    <span className="ml-2 font-medium text-success-600">
                                                         {formatCurrency(selectedServiceDetails.cost)}
                                                     </span>
                                                 </div>
@@ -440,8 +440,8 @@ const ServiceRegistration = () => {
 
                                     {/* Error Message */}
                                     {errors.submit && (
-                                        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                                            <div className="flex items-center space-x-2 text-red-800">
+                                        <div className="bg-error-50 border border-error-200 rounded-lg p-4">
+                                            <div className="flex items-center space-x-2 text-error-800">
                                                 <AlertCircle className="h-5 w-5" />
                                                 <span>{errors.submit}</span>
                                             </div>
@@ -452,9 +452,9 @@ const ServiceRegistration = () => {
                                     <button
                                         type="submit"
                                         disabled={!selectedService || loading.submitting}
-                                        className={`w-full py-3 px-6 rounded-lg font-medium transition-all duration-200 ${!selectedService || loading.submitting
+                                        className={`w-full py-3 px-6 rounded-lg font-medium transition-colors duration-base ${!selectedService || loading.submitting
                                             ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                                            : 'bg-blue-600 text-white hover:bg-blue-700 transform hover:scale-105'
+                                            : 'bg-primary-600 text-white hover:bg-primary-700 '
                                             }`}
                                     >
                                         {loading.submitting ? (

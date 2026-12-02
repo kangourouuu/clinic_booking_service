@@ -330,7 +330,9 @@ const RegisterPage = () => {
                 <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-9 text-gray-400 hover:text-gray-600"
+                    aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                    aria-pressed={showPassword}
+                    className="absolute right-0 top-[1.625rem] flex min-h-touch min-w-touch items-center justify-center text-ink-muted hover:text-ink"
                 >
                     {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
@@ -349,7 +351,9 @@ const RegisterPage = () => {
                 <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-9 text-gray-400 hover:text-gray-600"
+                    aria-label={showConfirmPassword ? 'Ẩn mật khẩu xác nhận' : 'Hiện mật khẩu xác nhận'}
+                    aria-pressed={showConfirmPassword}
+                    className="absolute right-0 top-[1.625rem] flex min-h-touch min-w-touch items-center justify-center text-ink-muted hover:text-ink"
                 >
                     {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
@@ -475,7 +479,7 @@ const RegisterPage = () => {
             {/* Medical History Section */}
             <div className="space-y-6 border-t pt-6">
                 <h4 className="text-md font-semibold text-gray-900 flex items-center">
-                    <Heart className="h-5 w-5 mr-2 text-red-500" />
+                    <Heart className="h-5 w-5 mr-2 text-error-500" />
                     Thông Tin Y Tế
                 </h4>
 
@@ -487,13 +491,14 @@ const RegisterPage = () => {
                     <div className="space-y-2">
                         {formData.drug_allergies.map((item, index) => (
                             <div key={index} className="flex items-center space-x-2">
-                                <span className="flex-1 px-3 py-2 bg-red-50 border border-red-200 rounded-lg text-sm">
+                                <span className="flex-1 px-3 py-2 bg-error-50 border border-error-200 rounded-lg text-sm">
                                     {item}
                                 </span>
                                 <button
                                     type="button"
                                     onClick={() => removeMedicalHistoryItem('drug_allergies', index)}
-                                    className="p-1 text-red-500 hover:text-red-700"
+                                    aria-label="Xóa mục"
+                                    className="flex min-h-touch min-w-touch items-center justify-center text-error-500 hover:text-error-700"
                                 >
                                     <X className="h-4 w-4" />
                                 </button>
@@ -503,7 +508,7 @@ const RegisterPage = () => {
                             <input
                                 type="text"
                                 placeholder="Nhập tên thuốc gây dị ứng..."
-                                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter') {
                                         e.preventDefault()
@@ -519,7 +524,7 @@ const RegisterPage = () => {
                                     addMedicalHistoryItem('drug_allergies', input.value)
                                     input.value = ''
                                 }}
-                                className="px-3 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
+                                className="px-3 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600"
                             >
                                 <Plus className="h-4 w-4" />
                             </button>
@@ -535,13 +540,14 @@ const RegisterPage = () => {
                     <div className="space-y-2">
                         {formData.disease_treatment_history.map((item, index) => (
                             <div key={index} className="flex items-center space-x-2">
-                                <span className="flex-1 px-3 py-2 bg-yellow-50 border border-yellow-200 rounded-lg text-sm">
+                                <span className="flex-1 px-3 py-2 bg-warning-50 border border-warning-200 rounded-lg text-sm">
                                     {item}
                                 </span>
                                 <button
                                     type="button"
                                     onClick={() => removeMedicalHistoryItem('disease_treatment_history', index)}
-                                    className="p-1 text-red-500 hover:text-red-700"
+                                    aria-label="Xóa mục"
+                                    className="flex min-h-touch min-w-touch items-center justify-center text-error-500 hover:text-error-700"
                                 >
                                     <X className="h-4 w-4" />
                                 </button>
@@ -551,7 +557,7 @@ const RegisterPage = () => {
                             <input
                                 type="text"
                                 placeholder="Nhập tiền sử điều trị bệnh..."
-                                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter') {
                                         e.preventDefault()
@@ -567,7 +573,7 @@ const RegisterPage = () => {
                                     addMedicalHistoryItem('disease_treatment_history', input.value)
                                     input.value = ''
                                 }}
-                                className="px-3 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
+                                className="px-3 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600"
                             >
                                 <Plus className="h-4 w-4" />
                             </button>
@@ -587,7 +593,7 @@ const RegisterPage = () => {
                             other_history: e.target.value
                         }))}
                         placeholder="Nhập các thông tin y tế khác (gia đình bệnh sử, thói quen sinh hoạt, v.v.)..."
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                         rows="3"
                     />
                 </div>
@@ -605,12 +611,12 @@ const RegisterPage = () => {
                         <img
                             src={avatarPreview}
                             alt="Avatar preview"
-                            className="w-32 h-32 rounded-full object-cover border-4 border-white shadow-lg"
+                            className="w-32 h-32 rounded-full object-cover border-4 border-white shadow-elevation-2"
                         />
                         <button
                             type="button"
                             onClick={removeAvatar}
-                            className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition-colors"
+                            className="absolute -top-2 -right-2 bg-error-500 text-white rounded-full p-1 hover:bg-error-600 transition-colors"
                         >
                             <X className="h-4 w-4" />
                         </button>
@@ -649,7 +655,7 @@ const RegisterPage = () => {
 
     return (
         <Layout>
-            <div className="min-h-screen bg-gradient-to-br from-primary-50 via-white to-primary-100 py-12 px-4 sm:px-6 lg:px-8">
+            <div className="min-h-screen bg-medical-hero py-12 px-4 sm:px-6 lg:px-8">
                 <div className="max-w-md mx-auto">
                     {/* Header */}
                     <motion.div

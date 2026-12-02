@@ -9,16 +9,17 @@ const Layout = ({ children }) => {
 
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gray-50">
+            <div className="flex min-h-screen items-center justify-center bg-canvas">
                 <Loading size="lg" text="Đang tải..." />
             </div>
         )
     }
 
     return (
-        <div className="min-h-screen flex flex-col bg-gray-50">
+        <div className="flex min-h-screen flex-col bg-canvas">
+            <a href="#main-content" className="skip-link">Bỏ qua điều hướng</a>
             <Header />
-            <main className="flex-1">
+            <main id="main-content" className="flex-1">
                 {children}
             </main>
             <Footer />

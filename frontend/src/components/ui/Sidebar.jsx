@@ -5,7 +5,7 @@ const Sidebar = () => {
     const { user } = useAuth();
 
     return (
-        <div className="w-64 bg-white dark:bg-gray-800 shadow-md fixed h-full">
+        <div className="w-64 bg-white dark:bg-gray-800 shadow-elevation-1 fixed h-full">
             <div className="p-4 border-b border-gray-200 dark:border-gray-700">
                 <h1 className="text-xl font-bold text-gray-800 dark:text-white">
                     {import.meta.env.VITE_CLINIC_NAME}

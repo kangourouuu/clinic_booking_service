@@ -1,0 +1,130 @@
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-canvas text-ink antialiased;
+    line-height: var(--leading-body);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display font-semibold;
+    line-height: var(--leading-tight);
+  }
+
+  h1 { @apply text-3xl md:text-4xl; }
+  h2 { @apply text-2xl md:text-3xl; }
+  h3 { @apply text-xl md:text-2xl; }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid rgb(var(--focus-ring));
+    outline-offset: 2px;
+  }
+
+  :where(button, [role='button'], a, select, summary) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  img, svg, video {
+    max-width: 100%;
+  }
+
+  .bg-white { background-color: rgb(var(--surface)); }
+  .bg-white\/80, .bg-white\/90, .bg-white\/95 { background-color: rgb(var(--surface) / 0.92); }
+  .text-black { color: rgb(var(--ink)); }
+  .border-white { border-color: rgb(var(--surface)); }
+  .from-white { --tw-gradient-from: rgb(var(--surface)) var(--tw-gradient-from-position); --tw-gradient-to: rgb(var(--surface) / 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+  .via-white { --tw-gradient-stops: var(--tw-gradient-from), rgb(var(--surface)) var(--tw-gradient-via-position), var(--tw-gradient-to); }
+  .to-white { --tw-gradient-to: rgb(var(--surface)) var(--tw-gradient-to-position); }
+}
+
+@layer components {
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:left-gutter focus:top-2 focus:z-[100] focus:rounded-md focus:bg-brand focus:px-4 focus:py-2 focus:text-on-brand;
+  }
+
+  .page-container {
+    @apply mx-auto w-full max-w-container px-gutter sm:px-gutter-lg;
+  }
+
+  .btn-base {
+    @apply inline-flex min-h-touch items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold
+           transition-colors duration-base ease-out disabled:opacity-50;
+  }
+  .btn-primary { @apply btn-base bg-brand text-on-brand hover:bg-brand-hover; }
+  .btn-secondary { @apply btn-base border border-line bg-surface text-ink hover:bg-gray-100; }
+  .btn-outline { @apply btn-base border border-brand bg-transparent text-primary-700 hover:bg-primary-50; }
+  .btn-success { @apply btn-base bg-success-600 text-white hover:bg-success-700; }
+  .btn-danger { @apply btn-base bg-error-600 text-white hover:bg-error-700; }
+
+  .card {
+    @apply rounded-lg border border-line bg-surface p-4 text-ink shadow-elevation-1 sm:p-6;
+  }
+  .card-medical { @apply card; }
+  .card-hover {
+    @apply card transition-shadow duration-base ease-out hover:shadow-elevation-2;
+  }
+
+  .input-field {
+    @apply min-h-touch w-full rounded-md border border-line bg-surface px-4 py-2.5 text-ink placeholder-gray-500
+           transition-colors duration-base focus:border-brand focus:outline-none focus:ring-2 focus:ring-focus
+           disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500;
+  }
+  .input-error { @apply border-error-500 focus:border-error-600; }
+  .input-success { @apply border-success-600; }
+
+  .badge {
+    @apply inline-flex items-center rounded-full px-3 py-1 text-sm font-medium;
+  }
+  .badge-primary { @apply badge bg-primary-100 text-primary-700; }
+  .badge-success { @apply badge bg-success-100 text-success-800; }
+  .badge-warning { @apply badge bg-warning-100 text-warning-800; }
+  .badge-error { @apply badge bg-error-100 text-error-700; }
+  .badge-teal { @apply badge bg-teal-100 text-teal-700; }
+
+  .medical-gradient { @apply bg-canvas; }
+  .medical-shadow { box-shadow: var(--shadow-1); }
+  .medical-icon-container { @apply flex h-12 w-12 items-center justify-center rounded-full bg-primary-100 text-primary-700; }
+  .medical-icon-lg { @apply flex h-16 w-16 items-center justify-center rounded-full bg-primary-100 text-primary-700; }
+  .section-medical { @apply px-gutter py-section; }
+  .section-hero { @apply bg-medical-hero px-gutter py-section; }
+  .link-medical { @apply font-medium text-primary-700 underline-offset-4 hover:underline; }
+  .glass-medical { @apply border border-line bg-surface/90 shadow-elevation-1 backdrop-blur; }
+  .text-gradient-medical { @apply text-primary-700; }
+
+  .table-medical { @apply w-full border-collapse; }
+  .table-medical th { @apply border-b border-line bg-gray-100 px-4 py-3 text-left text-sm font-semibold text-gray-700; }
+  .table-medical td { @apply border-b border-line px-4 py-3 text-sm text-gray-700; }
+  .table-medical tbody tr { @apply transition-colors duration-fast hover:bg-primary-50; }
+
+  .skeleton {
+    @apply animate-pulse rounded-md bg-gray-200;
+  }
+  .pulse-medical { @apply animate-pulse; }
+}
+
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+  .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: rgb(var(--gray-100)); }
+::-webkit-scrollbar-thumb { background: rgb(var(--gray-400)); border-radius: var(--radius-pill); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

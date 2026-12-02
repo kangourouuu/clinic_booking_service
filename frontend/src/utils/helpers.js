@@ -140,10 +140,10 @@ export const getRoleDisplayName = (role) => {
 // Get status color
 export const getStatusColor = (status) => {
     const colors = {
-        pending: 'text-yellow-600 bg-yellow-100',
-        confirmed: 'text-blue-600 bg-blue-100',
-        completed: 'text-green-600 bg-green-100',
-        cancelled: 'text-red-600 bg-red-100',
+        pending: 'text-warning-600 bg-warning-100',
+        confirmed: 'text-primary-600 bg-primary-100',
+        completed: 'text-success-600 bg-success-100',
+        cancelled: 'text-error-600 bg-error-100',
     }
 
     return colors[status] || 'text-gray-600 bg-gray-100'
