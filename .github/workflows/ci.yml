@@ -31,17 +31,11 @@ jobs:
 
       - name: Run Go Unit Tests
         working-directory: ./backend
-        run: go test -race -v ./internal/... ./pkg/...
+        run: go test -race -v ./cmd/... ./internal/... ./pkg/...
 
-      - name: Build All Microservices Binaries
+      - name: Build All Binaries
         working-directory: ./backend
-        run: |
-          go build -o /dev/null ./cmd/gateway-service/main.go
-          go build -o /dev/null ./cmd/auth-service/main.go
-          go build -o /dev/null ./cmd/catalog-service/main.go
-          go build -o /dev/null ./cmd/booking-service/main.go
-          go build -o /dev/null ./cmd/payment-service/main.go
-          go build -o /dev/null ./cmd/medical-service/main.go
+        run: go build ./...
 
   frontend-build-and-lint:
     name: Frontend Build & Lint
@@ -72,6 +66,12 @@ jobs:
   helm-lint:
     name: Helm Lint & Template
     runs-on: ubuntu-latest
+    env:
+      HELM_REQUIRED_VALUES: >-
+        --set secrets.secretKey=ci-placeholder-secret-key
+        --set secrets.postgresPassword=ci-placeholder-pg
+        --set secrets.rabbitmqPassword=ci-placeholder-rmq
+        --set secrets.stripeWebhookSecret=whsec_ci_placeholder
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -80,12 +80,12 @@ jobs:
         uses: azure/setup-helm@v4
 
       - name: Lint Helm chart
-        run: helm lint helm/clinic
+        run: helm lint helm/clinic $HELM_REQUIRED_VALUES
 
       - name: Template Helm chart
         run: |
-          helm template clinic helm/clinic > /dev/null
-          helm template clinic helm/clinic --set openshift.route.enabled=true > /dev/null
+          helm template clinic helm/clinic $HELM_REQUIRED_VALUES > /dev/null
+          helm template clinic helm/clinic $HELM_REQUIRED_VALUES --set openshift.route.enabled=true --set openshift.route.host=clinic.example.com > /dev/null
 
   docker-compose-validation:
     name: Validate Docker Compose
@@ -97,4 +97,5 @@ jobs:
       - name: Validate Docker Compose Configuration
         env:
           STRIPE_WEBHOOK_SECRET: whsec_ci_validation_placeholder
+          SECRET_KEY: ci-validation-placeholder-secret-key
         run: docker compose -f docker-compose.microservices.yml config
