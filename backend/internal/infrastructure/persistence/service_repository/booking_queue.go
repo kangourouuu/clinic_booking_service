@@ -4,6 +4,7 @@ import (
 	"backend/internal/domain/patient"
 	"backend/pkg/common/pagination"
 	"context"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
@@ -17,6 +18,12 @@ type BookingQueuueRepository interface {
 	GetDetailsBookingByQueueId(ctx context.Context, queueId int) (*patient.BookingQueue, error)
 	UpdateBookingStatus(ctx context.Context, queueId int, status string) error
 	DeleteBookingById(ctx context.Context, queueId int) error
+	ConfirmPayment(ctx context.Context, queueId int, paymentIntentId string) (*patient.BookingQueue, error)
+	IsPaymentRecorded(ctx context.Context, queueId int, paymentIntentId string) (bool, error)
+	ExpirePendingBooking(ctx context.Context, queueId int) error
+	ExpireStalePendingBookings(ctx context.Context, now time.Time) (int64, error)
+	GetBookingQueueByID(ctx context.Context, queueId int) (*patient.BookingQueue, error)
+	ReopenExpiredBooking(ctx context.Context, queueId int, reopenedAt time.Time) (*patient.BookingQueue, error)
 }
 
 type bookingQueueRepository struct {
@@ -133,9 +140,13 @@ func (r *bookingQueueRepository) migrate() error {
 		`ALTER TABLE booking_queue ADD COLUMN IF NOT EXISTS queue_number VARCHAR(50);`,
 		`ALTER TABLE booking_queue ADD COLUMN IF NOT EXISTS payment_intent_id VARCHAR(255);`,
 		`ALTER TABLE booking_queue ADD COLUMN IF NOT EXISTS notes TEXT;`,
+		`ALTER TABLE booking_queue ADD COLUMN IF NOT EXISTS payment_deadline TIMESTAMPTZ;`,
 		`CREATE UNIQUE INDEX IF NOT EXISTS idx_prevent_duplicate_booking
 		 ON booking_queue (patient_id, service_id, appointment)
 		 WHERE booking_status IN ('waiting for payment', 'pending payment', 'in progress', 'waiting');`,
+		`CREATE UNIQUE INDEX IF NOT EXISTS idx_unique_payment_intent
+		 ON booking_queue (payment_intent_id)
+		 WHERE payment_intent_id IS NOT NULL AND payment_intent_id <> '';`,
 		`CREATE UNIQUE INDEX IF NOT EXISTS idx_prevent_duplicate_doctor_slot
 		 ON booking_queue (doctor_id, appointment, time_slot)
 		 WHERE booking_status IN ('waiting for payment', 'pending payment', 'in progress', 'waiting') AND doctor_id IS NOT NULL;`,

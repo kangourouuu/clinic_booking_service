@@ -69,23 +69,6 @@ func AuthMiddleware() gin.HandlerFunc {
 			}
 		}
 
-		// 3. Fallback: If running behind trusted internal gateway that already verified the token
-		gatewayUserID := c.GetHeader("X-User-ID")
-		gatewayUserRole := c.GetHeader("X-User-Role")
-		if tokenString == "" && gatewayUserID != "" {
-			claims := jwt.MapClaims{
-				"sub":  gatewayUserID,
-				"role": gatewayUserRole,
-				"exp":  float64(time.Now().Add(24 * time.Hour).Unix()),
-			}
-			c.Set("patient", gatewayUserID)
-			c.Set("doctor", gatewayUserID)
-			c.Set("nurse", gatewayUserID)
-			c.Set("claims", &claims)
-			c.Next()
-			return
-		}
-
 		if tokenString == "" {
 			c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication required. No token or cookie found."})
 			c.Abort()
@@ -167,50 +150,4 @@ func GetPatientIdFromToken(ctx *gin.Context) (string, string, error) {
 	}
 
 	return userId, role, nil
-}
-
-func AllowCORS() gin.HandlerFunc {
-	return func(ctx *gin.Context) {
-		origin := ctx.Request.Header.Get("Origin")
-		
-		// List of allowed origins
-		allowedOrigins := []string{
-			"http://localhost:3000",
-			"http://localhost:5173",
-			"https://clinic-booking-service.vercel.app",
-			os.Getenv("FRONTEND_URL"), // Allow custom frontend URL from env
-		}
-		
-		// Check if origin is allowed
-		isAllowed := false
-		for _, allowed := range allowedOrigins {
-			if origin == allowed || allowed == "" {
-				continue
-			}
-			if origin == allowed {
-				isAllowed = true
-				break
-			}
-		}
-		
-		// Set CORS headers
-		if isAllowed || origin == "" {
-			if origin != "" {
-				ctx.Writer.Header().Set("Access-Control-Allow-Origin", origin)
-			} else {
-				// For local development
-				ctx.Writer.Header().Set("Access-Control-Allow-Origin", "http://localhost:3000")
-			}
-			ctx.Writer.Header().Set("Access-Control-Allow-Credentials", "true")
-			ctx.Writer.Header().Set("Access-Control-Allow-Headers", "Content-Type, clinic_token, Authorization, Cookie")
-			ctx.Writer.Header().Set("Access-Control-Allow-Methods", "POST, GET, PUT, DELETE, OPTIONS, PATCH")
-			ctx.Writer.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
-		}
-
-		if ctx.Request.Method == "OPTIONS" {
-			ctx.AbortWithStatus(204)
-			return
-		}
-		ctx.Next()
-	}
 }

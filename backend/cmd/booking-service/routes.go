@@ -1,0 +1,40 @@
+package main
+
+import (
+	"backend/internal/api/middleware"
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+	"github.com/gorilla/websocket"
+)
+
+func newRouter(h bookingHandlers, upgrader *websocket.Upgrader, staffHub, publicHub *Hub) *gin.Engine {
+	r := gin.New()
+	r.Use(gin.Recovery())
+
+	r.GET("/healthz", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{"status": "ok", "service": "booking-service"})
+	})
+	r.GET("/readyz", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{"status": "ready", "service": "booking-service"})
+	})
+
+	r.GET("/ws/queues", queueSocketHandler(upgrader, publicHub, h.bookingUsecase, publicQueueView))
+	r.GET("/api/v1/queues/board", h.board)
+
+	protected := r.Group("/api", middleware.AuthMiddleware())
+	protected.GET("/nurse/queues", middleware.RequireRole("nurse"), queueSocketHandler(upgrader, staffHub, h.bookingUsecase, staffQueueView))
+	protected.GET("/doctor/queues", middleware.RequireRole("doctor"), queueSocketHandler(upgrader, staffHub, h.bookingUsecase, staffQueueView))
+
+	protected.POST("/v1/bookings", h.create)
+	protected.POST("/v1/bookings/:id/reopen", h.reopen)
+	protected.POST("/patient/register-service/:serviceId", h.create)
+	protected.GET("/v1/bookings/history", h.history)
+	protected.GET("/patient/history_booking", h.history)
+	protected.GET("/patient/detail_booking", h.detail)
+
+	protected.DELETE("/nurse/mark_complete", middleware.RequireRole("nurse", "doctor"), h.markComplete)
+	protected.DELETE("/v1/queues/:id/complete", middleware.RequireRole("nurse", "doctor"), h.markComplete)
+
+	return r
+}

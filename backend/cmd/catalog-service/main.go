@@ -79,7 +79,8 @@ func main() {
 			v1.GET("/subcategories", subcategoryH.GetAllSubCategoriesByCategoryId)
 			v1.GET("/subcategory", subcategoryH.GetSubcategoryById)
 			v1.GET("/services", serviceH.GetServiceBySubcategoryId)
-			v1.POST("/services", middleware.AuthMiddleware(), serviceH.CreateService)
+			v1.GET("/services/:id", serviceH.GetServiceById)
+			v1.POST("/services", middleware.AuthMiddleware(), middleware.RequireRole("admin"), serviceH.CreateService)
 		}
 
 		// Legacy / Patient route mapping
@@ -94,7 +95,7 @@ func main() {
 
 		// Admin create service
 		adminGroup := apiGroup.Group("/admin")
-		adminGroup.Use(middleware.AuthMiddleware())
+		adminGroup.Use(middleware.AuthMiddleware(), middleware.RequireRole("admin"))
 		{
 			adminGroup.POST("/create-service", serviceH.CreateService)
 		}

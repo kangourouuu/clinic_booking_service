@@ -51,5 +51,6 @@ const (
 	BookingStatusInProgress     = "in progress"
 	BookingStatusCompleted      = "completed"
 	BookingStatusCancelled      = "cancelled"
+	BookingStatusExpired        = "expired"
 	BookingStatusReceipt        = "created drug receipt"
 )

@@ -116,6 +116,9 @@ func proxyHandler(proxy *httputil.ReverseProxy) gin.HandlerFunc {
 // tracingAndAuthMiddleware adds request tracing and propagates verified user claims to downstream services
 func tracingAndAuthMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
+		c.Request.Header.Del(constants.HeaderUserID)
+		c.Request.Header.Del(constants.HeaderUserRole)
+
 		reqID := c.GetHeader(constants.HeaderRequestID)
 		if reqID == "" {
 			reqID = uuid.NewString()
@@ -212,6 +215,7 @@ func main() {
 		"/api/login/*path",
 		"/api/register",
 		"/api/admin/*path",
+		"/api/doctor/patient/*path",
 	}
 	for _, route := range authRoutes {
 		r.Any(route, proxyHandler(authProxy))
@@ -259,7 +263,6 @@ func main() {
 		"/api/v1/medical/*path",
 		"/api/v1/prescriptions/*path",
 		"/api/doctor/create-receipt",
-		"/api/doctor/patient/*path",
 	}
 	for _, route := range medicalRoutes {
 		r.Any(route, proxyHandler(medicalProxy))
