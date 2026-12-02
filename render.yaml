@@ -18,4 +18,6 @@ services:
         sync: false
       - key: RABBITMQ_URL
         sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
     healthCheckPath: /api/health
