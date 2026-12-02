@@ -75,3 +75,31 @@ func TestDoctorQueueSocketRequiresAuthentication(t *testing.T) {
 	w := send(t, http.MethodGet, "/api/doctor/queues", "", nil)
 	assert.Equal(t, http.StatusUnauthorized, w.Code)
 }
+
+var patientOnlyRoutes = map[string]string{
+	"create booking":     "/api/v1/bookings",
+	"reopen booking":     "/api/v1/bookings/abc/reopen",
+	"register a service": "/api/patient/register-service/7c9e6679-7425-40de-944b-e07fc1f90ae7",
+}
+
+func TestBookingCreateAndReopenRejectNonPatientRoles(t *testing.T) {
+	t.Setenv("SECRET_KEY", bookingTestSecret)
+	for name, path := range patientOnlyRoutes {
+		for _, role := range []string{"doctor", "nurse", "admin"} {
+			t.Run(name+" as "+role, func(t *testing.T) {
+				w := send(t, http.MethodPost, path, tokenFor(t, "3f2b8c1e-5d4a-4b6e-9a7f-1c2d3e4f5a6b", role), nil)
+				assert.Equal(t, http.StatusForbidden, w.Code)
+			})
+		}
+	}
+}
+
+func TestBookingCreateAndReopenReachHandlerForPatient(t *testing.T) {
+	t.Setenv("SECRET_KEY", bookingTestSecret)
+	for name, path := range patientOnlyRoutes {
+		t.Run(name, func(t *testing.T) {
+			w := send(t, http.MethodPost, path, tokenFor(t, "3f2b8c1e-5d4a-4b6e-9a7f-1c2d3e4f5a6b", "patient"), nil)
+			assert.Equal(t, http.StatusBadRequest, w.Code)
+		})
+	}
+}
