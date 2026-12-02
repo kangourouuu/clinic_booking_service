@@ -1,24 +1,43 @@
 import { useEffect, useId, useRef } from 'react'
 import { X } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { FOCUSABLE_SELECTOR, resolveTabTarget } from '../../utils/focus-trap'
 
 const Modal = ({ isOpen, onClose, title, children }) => {
     const titleId = useId()
     const panelRef = useRef(null)
 
+    const onCloseRef = useRef(onClose)
+    onCloseRef.current = onClose
+
     useEffect(() => {
         if (!isOpen) return undefined
         const previouslyFocused = document.activeElement
+        const previousOverflow = document.body.style.overflow
+        document.body.style.overflow = 'hidden'
         panelRef.current?.focus()
         const onKeyDown = (event) => {
-            if (event.key === 'Escape') onClose()
+            if (event.key === 'Escape') {
+                onCloseRef.current()
+                return
+            }
+            if (event.key !== 'Tab' || !panelRef.current) return
+            const focusables = Array.from(panelRef.current.querySelectorAll(FOCUSABLE_SELECTOR))
+            const target = resolveTabTarget(focusables, document.activeElement, event.shiftKey)
+            if (target) {
+                event.preventDefault()
+                target.focus()
+            } else if (focusables.length === 0) {
+                event.preventDefault()
+            }
         }
         document.addEventListener('keydown', onKeyDown)
         return () => {
             document.removeEventListener('keydown', onKeyDown)
+            document.body.style.overflow = previousOverflow
             previouslyFocused?.focus?.()
         }
-    }, [isOpen, onClose])
+    }, [isOpen])
 
     return (
         <AnimatePresence>
