@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import Modal from './Modal'
 import { Input } from './Input'
 import Button from './Button'
@@ -7,12 +7,7 @@ import {
     Printer,
     Activity,
     Plus,
-    Trash2,
-    FileText,
-    CheckCircle,
-    User,
-    Calendar,
-    Stethoscope
+    Trash2
 } from 'lucide-react'
 import api from '../../services/api'
 import toast from 'react-hot-toast'
@@ -71,32 +66,25 @@ const CreateDrugReceiptModal = ({ isOpen, onClose, queue, onReceiptCreated }) =>
     const handleSubmit = async () => {
         setLoading(true)
         try {
-            // 1. Record Examination Vitals
-            try {
-                await api.post('/v1/medical/examinations', {
-                    patient_id: queue?.patient_id,
-                    queue_id: queue?.queue_id,
-                    blood_pressure: vitals.blood_pressure,
-                    heart_rate: parseInt(vitals.heart_rate, 10) || 75,
-                    temperature: parseFloat(vitals.temperature) || 36.8,
-                    oxygen_level: parseFloat(vitals.oxygen_level) || 98,
-                    weight: parseFloat(vitals.weight) || 65,
-                    height: parseFloat(vitals.height) || 170,
-                    diagnosis: vitals.diagnosis,
-                    clinical_notes: vitals.clinical_notes,
-                })
-            } catch (e) {
-                console.warn('Examination endpoint optional note:', e)
-            }
+            await api.post('/v1/medical/examinations', {
+                patient_id: queue?.patient_id,
+                queue_id: queue?.queue_id,
+                blood_pressure: vitals.blood_pressure,
+                heart_rate: parseInt(vitals.heart_rate, 10) || 75,
+                temperature: parseFloat(vitals.temperature) || 36.8,
+                oxygen_level: parseFloat(vitals.oxygen_level) || 98,
+                weight: parseFloat(vitals.weight) || 65,
+                height: parseFloat(vitals.height) || 170,
+                diagnosis: vitals.diagnosis,
+                clinical_notes: vitals.clinical_notes,
+            })
 
-            // 2. Format prescriptions string
             const prescriptionSummary = medications
                 .filter(m => m.drug_name.trim() !== '')
                 .map((m, i) => `${i + 1}. ${m.drug_name} (${m.dosage}, ${m.frequency}, ${m.duration}) - HDSD: ${m.instructions}`)
                 .join('\n')
 
-            // 3. Create Prescription / Drug Receipt
-            await api.post('/doctor/create-receipt', {
+            await api.post('/v1/prescriptions', {
                 queue_id: queue?.queue_id,
                 drug_name: medications.map(m => m.drug_name).filter(Boolean).join(', '),
                 usage_instructions: prescriptionSummary,
@@ -108,7 +96,7 @@ const CreateDrugReceiptModal = ({ isOpen, onClose, queue, onReceiptCreated }) =>
             setActiveTab('preview')
         } catch (error) {
             console.error('Failed to submit receipt:', error)
-            toast.error(error.response?.data?.error || 'Lỗi khi lưu đơn thuốc')
+            toast.error(error.response?.data?.error || 'Lỗi khi lưu kết quả khám và đơn thuốc')
         } finally {
             setLoading(false)
         }

@@ -8,7 +8,6 @@ const Button = React.forwardRef(({
     children,
     disabled,
     loading,
-    asChild, // Destructure and ignore asChild prop
     ...props
 }, ref) => {
     const baseClasses = 'inline-flex items-center justify-center font-medium rounded-medical transition-all duration-300 focus:outline-none focus:ring-4 disabled:opacity-50 disabled:cursor-not-allowed transform active:scale-95'

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react'
 import { adminService } from '../../services/apiServices';
 
 const PatientManagement = () => {
@@ -34,6 +34,15 @@ const PatientManagement = () => {
             await adminService.createPatient(newPatient);
             setNewPatient({ name: '', email: '', password: '', phone_number: '' });
             setShowCreateForm(false);
+            fetchPatients();
+        } catch (err) {
+            setError(err.message);
+        }
+    };
+
+    const handleDeletePatient = async (id) => {
+        try {
+            await adminService.deletePatient(id);
             fetchPatients();
         } catch (err) {
             setError(err.message);

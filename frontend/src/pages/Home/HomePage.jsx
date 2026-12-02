@@ -1,10 +1,9 @@
-import React from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Heart, Shield, Clock, Users, Award, Phone, Calendar, Stethoscope, Activity, ChevronRight, Star, CheckCircle, FlaskConical, Microscope, Quote } from 'lucide-react'
+import { Shield, Clock, Users, Award, Phone, Calendar, Stethoscope, Activity, ChevronRight, Star, CheckCircle, FlaskConical, Microscope, Quote } from 'lucide-react'
 import Layout from '../../components/layout/Layout'
 import Button from '../../components/ui/Button'
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/Card'
+import { Card, CardContent } from '../../components/ui/Card'
 
 const HomePage = () => {
     const features = [

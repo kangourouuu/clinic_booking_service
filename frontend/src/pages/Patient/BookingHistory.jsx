@@ -1,73 +1,94 @@
-import React, { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Layout from '../../components/layout/Layout';
-import { Calendar, FileText, User, Mail, Phone, DollarSign, Tag, Info, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Calendar, Info, ChevronLeft, ChevronRight, AlertTriangle } from 'lucide-react';
 import { patientService } from '../../services/apiServices';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/auth-context';
 import toast from 'react-hot-toast';
 import Button from '../../components/ui/Button';
+import BookingHistoryTable from './booking-history-table';
+import { normalizeBookingHistoryResponse } from '../../utils/continue-payment';
+import { createContinuePaymentRunner } from '../../utils/continue-payment-runner';
 
 const BookingHistory = () => {
     const [bookings, setBookings] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [actionError, setActionError] = useState(null);
+    const [reopeningId, setReopeningId] = useState(null);
+    const continueRunnerRef = useRef(null);
     const { user } = useAuth();
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [totalItems, setTotalItems] = useState(0);
     const pageSize = 10;
 
-    useEffect(() => {
-        const fetchBookings = async () => {
-            if (!user) {
-                setLoading(false);
-                setError("Bạn cần đăng nhập để xem lịch sử đặt lịch.");
-                return;
-            }
+    const fetchBookings = useCallback(async ({ silent = false } = {}) => {
+        if (!user) {
+            setLoading(false);
+            setError("Bạn cần đăng nhập để xem lịch sử đặt lịch.");
+            return;
+        }
 
-            try {
+        try {
+            if (!silent) {
                 setLoading(true);
-                const response = await patientService.getHistoryBooking(currentPage, pageSize);
-                
-                // Correctly parse the nested response from the Go backend
-                const responseData = response.data || {};
-                const data = responseData.Data || [];
-                const paginationInfo = responseData.Pagination || {};
-                const total = paginationInfo.total || 0;
-
-                if (Array.isArray(data)) {
-                    setBookings(data);
-                    setTotalItems(total);
-                    setTotalPages(Math.ceil(total / pageSize));
-                } else {
-                    setBookings([]);
-                    console.warn("API did not return an array for booking history:", data);
-                }
-            } catch (err) {
+            }
+            const response = await patientService.getHistoryBooking(currentPage, pageSize);
+            const { items, total } = normalizeBookingHistoryResponse(response);
+            setBookings(items);
+            setTotalItems(total);
+            setTotalPages(Math.max(1, Math.ceil(total / pageSize)));
+        } catch (err) {
+            if (!silent) {
                 console.error("Error fetching booking history:", err);
                 setError(err.message || 'Không thể tải lịch sử đặt lịch. Vui lòng thử lại sau.');
                 toast.error('Đã xảy ra lỗi khi tải dữ liệu.');
-            } finally {
+            }
+        } finally {
+            if (!silent) {
                 setLoading(false);
             }
-        };
-        fetchBookings();
+        }
     }, [user, currentPage]);
 
-    const formatDate = (dateString) => {
-        if (!dateString) return 'N/A';
-        try {
-            const date = new Date(dateString);
-            if (isNaN(date.getTime())) return 'Ngày không hợp lệ';
-            return date.toLocaleString('vi-VN', {
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
-            });
-        } catch (error) {
-            return 'Lỗi định dạng ngày';
+    useEffect(() => {
+        fetchBookings();
+    }, [fetchBookings]);
+
+    useEffect(() => {
+        const handlePageShow = (event) => {
+            if (event.persisted) {
+                continueRunnerRef.current?.reset();
+                setReopeningId(null);
+                fetchBookings({ silent: true });
+            }
+        };
+        window.addEventListener('pageshow', handlePageShow);
+        return () => window.removeEventListener('pageshow', handlePageShow);
+    }, [fetchBookings]);
+
+    const handleContinuePayment = async (booking) => {
+        if (!continueRunnerRef.current) {
+            continueRunnerRef.current = createContinuePaymentRunner();
         }
+        setActionError(null);
+        await continueRunnerRef.current.run({
+            booking,
+            user,
+            reopenBooking: (id) => patientService.reopenBooking(id),
+            createCheckout: (payload) => patientService.createPaymentCheckout(payload),
+            redirect: (url) => {
+                window.location.href = url;
+            },
+            refreshBookings: () => fetchBookings({ silent: true }),
+            onStart: (queueId) => setReopeningId(queueId),
+            onError: ({ message, showBookAgain }) => {
+                setActionError({ message, showBookAgain });
+                toast.error(message);
+            },
+            onSettled: () => setReopeningId(null),
+        });
     };
 
     const handlePrevPage = () => {
@@ -87,6 +108,23 @@ const BookingHistory = () => {
                         <p className="text-lg text-gray-600">Xem lại toàn bộ các lần đặt lịch khám của bạn.</p>
                     </div>
 
+                    {actionError && (
+                        <div role="alert" className="mb-6 flex flex-col gap-3 rounded-lg border border-red-200 bg-red-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex items-start gap-3 text-red-800">
+                                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
+                                <p className="text-sm font-medium">{actionError.message}</p>
+                            </div>
+                            {actionError.showBookAgain && (
+                                <Link
+                                    to="/patient/service-registration"
+                                    className="inline-flex shrink-0 items-center justify-center rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
+                                >
+                                    Book again
+                                </Link>
+                            )}
+                        </div>
+                    )}
+
                     {loading ? (
                         <div className="flex justify-center items-center py-12">
                             <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-600"></div>
@@ -104,42 +142,11 @@ const BookingHistory = () => {
                         </div>
                     ) : (
                         <>
-                            <div className="shadow-2xl rounded-xl overflow-hidden bg-white border border-gray-200">
-                                <div className="overflow-x-auto">
-                                    <table className="min-w-full divide-y divide-gray-200">
-                                        <thead className="bg-gray-50">
-                                            <tr>
-                                                <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"><User className="inline h-5 w-5 mr-1 text-primary-600" />Tên bệnh nhân</th>
-                                                <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"><Mail className="inline h-5 w-5 mr-1 text-primary-600" />Email</th>
-                                                <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"><Phone className="inline h-5 w-5 mr-1 text-primary-600" />Số điện thoại</th>
-                                                <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"><FileText className="inline h-5 w-5 mr-1 text-primary-600" />Dịch vụ</th>
-                                                <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"><Tag className="inline h-5 w-5 mr-1 text-primary-600" />Mã DV</th>
-                                                <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"><DollarSign className="inline h-5 w-5 mr-1 text-green-600" />Chi phí</th>
-                                                <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"><Calendar className="inline h-5 w-5 mr-1 text-primary-600" />Ngày hẹn</th>
-                                                <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"><Calendar className="inline h-5 w-5 mr-1 text-gray-500" />Ngày tạo</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-gray-200 bg-white">
-                                            {bookings.map((booking, idx) => (
-                                                <tr key={idx} className="hover:bg-gray-50 transition-colors duration-200">
-                                                    <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">{booking.patient_name}</td>
-                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{booking.patient_email}</td>
-                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{booking.patient_phone_number}</td>
-                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{booking.service_name}</td>
-                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-800">
-                                                            {booking.service_code}
-                                                        </span>
-                                                    </td>
-                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-green-600 font-semibold">{booking.cost?.toLocaleString('vi-VN', { style: 'currency', currency: 'VND' })}</td>
-                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-primary-600">{formatDate(booking.appointment)}</td>
-                                                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{formatDate(booking.created_at)}</td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
+                            <BookingHistoryTable
+                                bookings={bookings}
+                                reopeningId={reopeningId}
+                                onContinuePayment={handleContinuePayment}
+                            />
                             <div className="flex items-center justify-between mt-6">
                                 <div>
                                     <p className="text-sm text-gray-700">

@@ -5,7 +5,7 @@ const useTestModeShortcuts = () => {
     useEffect(() => {
         const handleKeyDown = (event) => {
             // Only in development mode
-            if (process.env.NODE_ENV !== 'development') return
+            if (!import.meta.env.DEV) return
 
             // Ctrl + Shift + C = Clear all storage
             if (event.ctrlKey && event.shiftKey && event.key === 'C') {

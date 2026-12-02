@@ -1,9 +1,8 @@
-import React from 'react'
 import Header from './Header'
 import Footer from './Footer'
 import { Loading } from '../ui/Loading'
 import TestModePanel from '../ui/TestModePanel'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/auth-context'
 
 const Layout = ({ children }) => {
     const { loading } = useAuth()

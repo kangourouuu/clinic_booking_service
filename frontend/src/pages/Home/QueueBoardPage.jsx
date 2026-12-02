@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
     Activity,
@@ -7,7 +7,6 @@ import {
     VolumeX,
     Maximize,
     Minimize,
-    UserCheck,
     Stethoscope,
     Users,
     CheckCircle2,
@@ -15,6 +14,7 @@ import {
     Building2
 } from 'lucide-react'
 import useWebSocket from '../../hooks/useWebSocket'
+import { getWebSocketUrl } from '../../utils/ws-url'
 import api from '../../services/api'
 
 const QueueBoardPage = () => {
@@ -90,10 +90,7 @@ const QueueBoardPage = () => {
         return () => clearInterval(poller)
     }, [])
 
-    // Real-time WebSocket connection
-    const wsUrl = process.env.NODE_ENV === 'development'
-        ? 'ws://localhost:8080/ws/queues'
-        : `wss://${window.location.host}/ws/queues`
+    const wsUrl = getWebSocketUrl('/ws/queues')
 
     const { isConnected } = useWebSocket(wsUrl, {
         onMessage: (msg) => {

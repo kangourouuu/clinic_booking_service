@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/auth-context';
 import { authService } from '../../services/apiServices';
 import toast from 'react-hot-toast';
 

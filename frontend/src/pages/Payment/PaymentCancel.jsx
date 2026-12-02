@@ -1,10 +1,8 @@
-import React from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { XCircle, ArrowLeft, CreditCard } from 'lucide-react'
 import Layout from '../../components/layout/Layout'
 import { Card, CardContent } from '../../components/ui/Card'
-import Button from '../../components/ui/Button'
 
 const PaymentCancel = () => {
     return (

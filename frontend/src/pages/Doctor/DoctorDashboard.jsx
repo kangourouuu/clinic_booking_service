@@ -1,15 +1,16 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { motion } from 'framer-motion'
 import Layout from '../../components/layout/Layout'
-import { Users, Calendar, User, FileText, Clock, TrendingUp, CheckSquare, Pill, Phone, Mail, Wifi, WifiOff, RefreshCw, Stethoscope, Heart } from 'lucide-react'
+import { Users, User, Clock, CheckSquare, Pill, Phone, Mail, RefreshCw, Heart } from 'lucide-react'
 import { doctorService } from '../../services/apiServices'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/auth-context'
 import useWebSocket from '../../hooks/useWebSocket'
+import { getWebSocketUrl } from '../../utils/ws-url'
 import toast from 'react-hot-toast'
 import Button from '../../components/ui/Button'
 import { Loading } from '../../components/ui/Loading'
 import CreateDrugReceiptModal from '../../components/ui/CreateDrugReceiptModal'
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/Card'
+import { Card, CardContent } from '../../components/ui/Card'
 
 const StatCard = ({ title, value, icon, color }) => (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="h-full" whileHover={{ y: -5 }}>
@@ -36,19 +37,20 @@ const DoctorDashboard = () => {
     const [loadingPatient, setLoadingPatient] = useState(false)
     const [isCreateReceiptModalOpen, setCreateReceiptModalOpen] = useState(false)
 
-    const wsUrl = process.env.NODE_ENV === 'development' ? 'ws://localhost:9000/api/doctor/queues' : `wss://${window.location.host}/api/doctor/queues`
+    const wsUrl = getWebSocketUrl('/api/doctor/queues')
 
     const handleWebSocketMessage = (data) => {
         if (typeof data === 'object' && data.type) {
             switch (data.type) {
                 case 'queue_list':
-                case 'queue_updated':
+                case 'queue_updated': {
                     const sortedQueues = (data.data || []).sort((a, b) => a.queue_id - b.queue_id)
                     setQueues(sortedQueues)
                     updateStats(sortedQueues)
                     if (data.type === 'queue_updated') toast.info('Danh sách hàng đợi đã được cập nhật')
                     setLoading(false)
                     break
+                }
                 case 'queue_added':
                     setQueues(prev => [...prev, data.queue].sort((a, b) => a.queue_id - b.queue_id))
                     updateStats(prev => [...prev, data.queue])
@@ -94,17 +96,6 @@ const DoctorDashboard = () => {
         }
     }
 
-    const completeQueue = (queueId) => {
-        if (isConnected) {
-            sendMessage({ type: 'complete_queue', queue_id: queueId, doctor_id: user?.id })
-            if (selectedQueue?.queue_id === queueId) {
-                setSelectedQueue(null)
-            }
-        } else {
-            toast.error('Không có kết nối WebSocket')
-        }
-    }
-
     const handleSelectQueue = async (queue) => {
         setSelectedQueue(queue)
         if (queue.patient_id) {
@@ -125,8 +116,8 @@ const DoctorDashboard = () => {
         
         let date;
         // Handle dd/mm/yyyy format from backend
-        if (/^\d{1,2}[-\/]\d{1,2}[-\/]\d{4}/.test(dateString)) {
-            const parts = dateString.split(/[-\/]/);
+        if (/^\d{1,2}[-/]\d{1,2}[-/]\d{4}/.test(dateString)) {
+            const parts = dateString.split(/[-/]/);
             // new Date(year, month-1, day)
             date = new Date(parts[2], parts[1] - 1, parts[0]);
         } else {

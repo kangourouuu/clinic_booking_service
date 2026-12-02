@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import {
     Heart,
@@ -12,7 +12,7 @@ import {
     Settings,
     Bell
 } from 'lucide-react'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/auth-context'
 import Button from '../ui/Button'
 import { cn } from '../../utils/helpers'
 
@@ -36,7 +36,6 @@ const Header = () => {
                 { name: 'Trang chủ', href: '/' },
                 { name: 'Bảng gọi số Live', href: '/queue-board' },
                 { name: 'Dịch vụ', href: '/patient/services' },
-                { name: 'Liên hệ', href: '/contact' },
             ]
         }
 
@@ -60,6 +59,11 @@ const Header = () => {
                     { name: 'Dashboard', href: '/doctor/dashboard' },
                     { name: 'Lịch làm việc', href: '/doctor/schedule' },
                     { name: 'Bệnh nhân', href: '/doctor/patients' },
+                    { name: 'Bảng gọi số TV', href: '/queue-board' },
+                ]
+            case 'admin':
+                return [
+                    { name: 'Dashboard', href: '/admin/dashboard' },
                     { name: 'Bảng gọi số TV', href: '/queue-board' },
                 ]
             default:
@@ -158,13 +162,15 @@ const Header = () => {
 
                                     {/* Dropdown menu */}
                                     <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
-                                        <Link
-                                            to={`/${role}/profile`}
-                                            className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                                        >
-                                            <Settings className="h-4 w-4 mr-3" />
-                                            Hồ sơ cá nhân
-                                        </Link>
+                                        {role !== 'admin' && (
+                                            <Link
+                                                to={`/${role}/profile`}
+                                                className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                                            >
+                                                <Settings className="h-4 w-4 mr-3" />
+                                                Hồ sơ cá nhân
+                                            </Link>
+                                        )}
                                         <button
                                             onClick={handleLogout}
                                             className="w-full flex items-center px-4 py-2 text-sm text-red-600 hover:bg-red-50"
