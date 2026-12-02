@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"os"
 	"strings"
-	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
@@ -28,7 +27,7 @@ func ValidateToken(tokenString string) (*jwt.MapClaims, error) {
 			return nil, jwt.ErrSignatureInvalid
 		}
 		return []byte(key), nil
-	})
+	}, jwt.WithExpirationRequired())
 
 	if err != nil {
 		return nil, err
@@ -36,11 +35,6 @@ func ValidateToken(tokenString string) (*jwt.MapClaims, error) {
 
 	// extract claims if token is valid
 	if claims, ok := token.Claims.(jwt.MapClaims); ok && token.Valid {
-		// check the exp
-		if float64(time.Now().Unix()) > claims["exp"].(float64) {
-			return nil, jwt.ErrTokenInvalidClaims
-		}
-
 		return &claims, nil
 	}
 
