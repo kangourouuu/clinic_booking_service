@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react';
 import { adminService } from '../../services/apiServices';
 
 const NurseManagement = () => {
@@ -63,40 +63,28 @@ const NurseManagement = () => {
                 <h2 className="text-3xl font-bold">Nurse Management</h2>
                 <button
                     onClick={() => setShowCreateForm(!showCreateForm)}
-                    className="bg-primary-600 hover:bg-primary-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-300"
+                    className="btn-primary"
                 >
                     {showCreateForm ? 'Cancel' : 'Create Nurse'}
                 </button>
             </div>
 
             {showCreateForm && (
-                <div className="bg-white shadow-lg rounded-lg p-8 mb-6">
+                <div className="card p-8 mb-6">
                     <h3 className="text-2xl font-bold mb-6 text-gray-800">Create New Nurse</h3>
                     <form onSubmit={handleCreateNurse}>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div className="mb-4">
-                                <label className="block text-gray-700 text-sm font-bold mb-2">Name</label>
-                                <input type="text" value={newNurse.name} onChange={(e) => setNewNurse({ ...newNurse, name: e.target.value })} className="shadow appearance-none border rounded w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:ring-2 focus:ring-primary-500 focus:border-transparent" />
-                            </div>
-                            <div className="mb-4">
-                                <label className="block text-gray-700 text-sm font-bold mb-2">Email</label>
-                                <input type="email" value={newNurse.email} onChange={(e) => setNewNurse({ ...newNurse, email: e.target.value })} className="shadow appearance-none border rounded w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:ring-2 focus:ring-primary-500 focus:border-transparent" />
-                            </div>
-                            <div className="mb-4">
-                                <label className="block text-gray-700 text-sm font-bold mb-2">Password</label>
-                                <input type="password" value={newNurse.password} onChange={(e) => setNewNurse({ ...newNurse, password: e.target.value })} className="shadow appearance-none border rounded w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:ring-2 focus:ring-primary-500 focus:border-transparent" />
-                            </div>
-                            <div className="mb-4">
-                                <label className="block text-gray-700 text-sm font-bold mb-2">Phone Number</label>
-                                <input type="text" value={newNurse.phone_number} onChange={(e) => setNewNurse({ ...newNurse, phone_number: e.target.value })} className="shadow appearance-none border rounded w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:ring-2 focus:ring-primary-500 focus:border-transparent" />
-                            </div>
+                            <label className="mb-4 block"><span className="mb-2 block text-sm font-medium text-gray-700">Name</span><input type="text" value={newNurse.name} onChange={(e) => setNewNurse({ ...newNurse, name: e.target.value })} className="input-field" /></label>
+                            <label className="mb-4 block"><span className="mb-2 block text-sm font-medium text-gray-700">Email</span><input type="email" value={newNurse.email} onChange={(e) => setNewNurse({ ...newNurse, email: e.target.value })} className="input-field" /></label>
+                            <label className="mb-4 block"><span className="mb-2 block text-sm font-medium text-gray-700">Password</span><input type="password" value={newNurse.password} onChange={(e) => setNewNurse({ ...newNurse, password: e.target.value })} className="input-field" /></label>
+                            <label className="mb-4 block"><span className="mb-2 block text-sm font-medium text-gray-700">Phone Number</span><input type="text" value={newNurse.phone_number} onChange={(e) => setNewNurse({ ...newNurse, phone_number: e.target.value })} className="input-field" /></label>
                         </div>
-                        <button type="submit" className="bg-primary-600 hover:bg-primary-700 text-white font-bold py-2 px-6 rounded-lg transition duration-300">Submit</button>
+                        <button type="submit" className="btn-primary">Submit</button>
                     </form>
                 </div>
             )}
 
-            <div className="bg-white shadow-lg rounded-lg overflow-hidden">
+            <div className="card overflow-x-auto p-0">
                 <table className="min-w-full leading-normal">
                     <thead>
                         <tr className="bg-gray-100 text-gray-700 uppercase text-sm leading-normal">
@@ -117,7 +105,7 @@ const NurseManagement = () => {
                                 <td className="py-3 px-6 text-center">
                                     <div className="flex item-center justify-center">
                                         <button className="w-8 h-8 rounded-full bg-primary-500 text-white flex items-center justify-center mr-2">E</button>
-                                        <button onClick={() => handleDeleteNurse(nurse.id)} className="w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center">D</button>
+                                        <button onClick={() => handleDeleteNurse(nurse.id)} className="w-8 h-8 rounded-full bg-error-500 text-white flex items-center justify-center">D</button>
                                     </div>
                                 </td>
                             </tr>

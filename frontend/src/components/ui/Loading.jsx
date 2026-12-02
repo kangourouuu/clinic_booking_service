@@ -13,12 +13,13 @@ const Loading = ({
     }
 
     return (
-        <div className={cn('flex flex-col items-center justify-center space-y-2', className)}>
+        <div role="status" aria-live="polite" className={cn('flex flex-col items-center justify-center space-y-2', className)}>
             <svg
                 className={cn(
                     'animate-spin text-primary-600',
                     sizes[size]
                 )}
+                aria-hidden="true"
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
                 viewBox="0 0 24 24"
@@ -38,7 +39,7 @@ const Loading = ({
                 />
             </svg>
             {text && (
-                <p className="text-sm text-gray-600 animate-pulse">{text}</p>
+                <p className="text-sm text-ink-muted">{text}</p>
             )}
         </div>
     )

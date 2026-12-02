@@ -1,3 +1,4 @@
+import { TONES } from '../../components/ui/tones'
 import React, { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { User, Mail, Phone, Calendar, MapPin, Edit3, Save, X, Heart, Plus, FileText, AlertTriangle, Users, Stethoscope } from 'lucide-react'
@@ -55,7 +56,7 @@ const MedicalHistoryList = ({ title, items, fieldName, isEditing, onAdd, onChang
                             onChange={(e) => onChange(fieldName, index, e.target.value)}
                             className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-primary-500 focus:border-primary-500"
                         />
-                        <button type="button" onClick={() => onRemove(fieldName, index)} className="p-1 text-red-500 hover:text-red-700">
+                        <button type="button" onClick={() => onRemove(fieldName, index)} className="p-1 text-error-500 hover:text-error-700">
                             <X className="h-4 w-4" />
                         </button>
                     </div>
@@ -68,7 +69,7 @@ const MedicalHistoryList = ({ title, items, fieldName, isEditing, onAdd, onChang
             <div className="flex flex-wrap gap-2">
                 {items && items.length > 0 ? (
                     items.map((item, index) => (
-                        <span key={index} className={`inline-block px-3 py-1 bg-${color}-100 text-${color}-800 border border-${color}-200 rounded-full text-sm font-medium`}>
+                        <span key={index} className={`inline-block px-3 py-1 ${TONES[color].soft} rounded-full text-sm font-medium`}>
                             {item}
                         </span>
                     ))
@@ -96,9 +97,9 @@ const BMIDisplay = ({ bmi }) => {
 
     return (
         <div className="space-y-2">
-            <p className="text-gray-900 font-bold text-lg">{bmi} - <span className={`text-${color}-600`}>{status}</span></p>
+            <p className="text-gray-900 font-bold text-lg">{bmi} - <span className={TONES[color].text}>{status}</span></p>
             <div className="w-full bg-gray-200 rounded-full h-2.5">
-                <div className={`bg-${color}-500 h-2.5 rounded-full`} style={{ width: `${percentage}%` }}></div>
+                <div className={`${TONES[color].bar} h-2.5 rounded-full`} style={{ width: `${percentage}%` }}></div>
             </div>
         </div>
     )
@@ -299,7 +300,7 @@ const PatientProfile = () => {
                 <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
                     <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row items-center gap-8 mb-8">
                         <div className="relative">
-                            <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-white shadow-lg bg-gray-200 flex items-center justify-center">
+                            <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-white shadow-elevation-2 bg-gray-200 flex items-center justify-center">
                                 {avatarUrl ? (
                                     <img src={avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
                                 ) : (
@@ -312,7 +313,7 @@ const PatientProfile = () => {
                                         id="avatar-upload" type="file" accept="image/*" className="hidden"
                                         onChange={(e) => e.target.files[0] && setAvatarFile(e.target.files[0])}
                                     />
-                                    <label htmlFor="avatar-upload" className="absolute bottom-0 right-0 bg-primary-600 hover:bg-primary-700 text-white rounded-full p-2 shadow-lg cursor-pointer">
+                                    <label htmlFor="avatar-upload" className="absolute bottom-0 right-0 bg-primary-600 hover:bg-primary-700 text-white rounded-full p-2 shadow-elevation-2 cursor-pointer">
                                         <Edit3 className="h-4 w-4" />
                                     </label>
                                 </>
@@ -340,17 +341,17 @@ const PatientProfile = () => {
                         </div>
                     </motion.div>
 
-                    <Card className="shadow-xl border-0 bg-white">
+                    <Card className="shadow-elevation-2 border-0 bg-white">
                         <CardHeader>
                             <div className="border-b border-gray-200">
-                                <nav className="-mb-px flex space-x-8" aria-label="Tabs">
-                                    <button onClick={() => setActiveTab('personal')} className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'personal' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`}>
+                                <nav className="-mb-px flex gap-6 overflow-x-auto" aria-label="Tabs">
+                                    <button onClick={() => setActiveTab('personal')} className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'personal' ? 'border-primary-500 text-primary-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`}>
                                         Thông tin cá nhân
                                     </button>
-                                    <button onClick={() => setActiveTab('medical')} className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'medical' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`}>
+                                    <button onClick={() => setActiveTab('medical')} className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'medical' ? 'border-primary-500 text-primary-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`}>
                                         Thông tin y tế
                                     </button>
-                                    <button onClick={() => setActiveTab('kin')} className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'kin' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`}>
+                                    <button onClick={() => setActiveTab('kin')} className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'kin' ? 'border-primary-500 text-primary-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`}>
                                         Người thân
                                     </button>
                                 </nav>
@@ -359,7 +360,7 @@ const PatientProfile = () => {
                         <CardContent className="p-6">
                             {activeTab === 'personal' && (
                                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
-                                    <SectionTitle icon={<User className="h-5 w-5 mr-2 text-blue-600" />} title="Thông tin cơ bản" />
+                                    <SectionTitle icon={<User className="h-5 w-5 mr-2 text-primary-600" />} title="Thông tin cơ bản" />
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <ProfileField icon={<User className="h-4 w-4 mr-2 text-gray-400" />} label="Họ và tên" value={formData.name} isEditing={isEditing} name="name" onChange={handleInputChange} placeholder="Nhập họ và tên" />
                                         <ProfileField icon={<Mail className="h-4 w-4 mr-2 text-gray-400" />} label="Email" value={formData.email} isEditing={isEditing} name="email" onChange={handleInputChange} type="email" placeholder="Nhập email" />
@@ -381,7 +382,7 @@ const PatientProfile = () => {
                                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                                         <div>
-                                            <SectionTitle icon={<Stethoscope className="h-5 w-5 mr-2 text-blue-600" />} title="Chỉ số sức khỏe" />
+                                            <SectionTitle icon={<Stethoscope className="h-5 w-5 mr-2 text-primary-600" />} title="Chỉ số sức khỏe" />
                                             <div className="space-y-6 mt-4">
                                                 <ProfileField icon={<AlertTriangle className="h-4 w-4 mr-2 text-gray-400" />} label="Cân nặng (kg)" value={formData.weight} isEditing={isEditing} name="weight" onChange={handleInputChange} type="number" placeholder="e.g., 65" />
                                                 <ProfileField icon={<AlertTriangle className="h-4 w-4 mr-2 text-gray-400" />} label="Chiều cao (m)" value={formData.height} isEditing={isEditing} name="height" onChange={handleInputChange} type="number" placeholder="e.g., 1.7" step="0.01" />
@@ -393,7 +394,7 @@ const PatientProfile = () => {
                                             </div>
                                         </div>
                                         <div>
-                                            <SectionTitle icon={<FileText className="h-5 w-5 mr-2 text-blue-600" />} title="Thông tin bảo hiểm & ID" />
+                                            <SectionTitle icon={<FileText className="h-5 w-5 mr-2 text-primary-600" />} title="Thông tin bảo hiểm & ID" />
                                             <div className="space-y-6 mt-4">
                                                 <ProfileField icon={<FileText className="h-4 w-4 mr-2 text-gray-400" />} label="CCCD/CMND" value={formData.citizen_id} isEditing={isEditing} name="citizen_id" onChange={handleInputChange} placeholder="Nhập số CCCD/CMND" />
                                                 <ProfileField icon={<Heart className="h-4 w-4 mr-2 text-gray-400" />} label="Số BHYT" value={formData.health_insurance_id} isEditing={isEditing} name="health_insurance_id" onChange={handleInputChange} placeholder="Nhập số BHYT" />
@@ -401,10 +402,10 @@ const PatientProfile = () => {
                                         </div>
                                     </div>
                                     <div className="pt-8 border-t">
-                                        <SectionTitle icon={<AlertTriangle className="h-5 w-5 mr-2 text-blue-600" />} title="Tiền sử bệnh án" />
+                                        <SectionTitle icon={<AlertTriangle className="h-5 w-5 mr-2 text-primary-600" />} title="Tiền sử bệnh án" />
                                         <div className="space-y-6 mt-4">
-                                            <MedicalHistoryList title="Dị ứng thuốc" items={formData.drug_allergies} fieldName="drug_allergies" isEditing={isEditing} onAdd={addArrayItem} onChange={handleArrayChange} onRemove={removeArrayItem} icon={<AlertTriangle className="h-4 w-4 mr-2 text-red-500" />} color="red" />
-                                            <MedicalHistoryList title="Tiền sử điều trị" items={formData.disease_treatment_history} fieldName="disease_treatment_history" isEditing={isEditing} onAdd={addArrayItem} onChange={handleArrayChange} onRemove={removeArrayItem} icon={<FileText className="h-4 w-4 mr-2 text-yellow-600" />} color="yellow" />
+                                            <MedicalHistoryList title="Dị ứng thuốc" items={formData.drug_allergies} fieldName="drug_allergies" isEditing={isEditing} onAdd={addArrayItem} onChange={handleArrayChange} onRemove={removeArrayItem} icon={<AlertTriangle className="h-4 w-4 mr-2 text-error-500" />} color="red" />
+                                            <MedicalHistoryList title="Tiền sử điều trị" items={formData.disease_treatment_history} fieldName="disease_treatment_history" isEditing={isEditing} onAdd={addArrayItem} onChange={handleArrayChange} onRemove={removeArrayItem} icon={<FileText className="h-4 w-4 mr-2 text-warning-600" />} color="yellow" />
                                             <ProfileField icon={<FileText className="h-4 w-4 mr-2 text-gray-400" />} label="Ghi chú khác" value={formData.other_history} isEditing={isEditing} name="other_history" onChange={handleInputChange} placeholder="Ghi chú khác..." children={isEditing && <textarea name="other_history" value={formData.other_history} onChange={handleInputChange} rows={3} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />} />
                                         </div>
                                     </div>
@@ -412,7 +413,7 @@ const PatientProfile = () => {
                             )}
                             {activeTab === 'kin' && (
                                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
-                                    <SectionTitle icon={<Users className="h-5 w-5 mr-2 text-blue-600" />} title="Thông tin người thân" />
+                                    <SectionTitle icon={<Users className="h-5 w-5 mr-2 text-primary-600" />} title="Thông tin người thân" />
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <ProfileField icon={<User className="h-4 w-4 mr-2 text-gray-400" />} label="Họ và tên người thân" value={formData.next_of_kin_name} isEditing={isEditing} name="next_of_kin_name" onChange={handleInputChange} placeholder="Họ và tên" />
                                         <ProfileField icon={<Users className="h-4 w-4 mr-2 text-gray-400" />} label="Mối quan hệ" value={formData.next_of_kin_relationship} isEditing={isEditing} name="next_of_kin_relationship" onChange={handleInputChange}>

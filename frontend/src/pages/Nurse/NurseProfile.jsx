@@ -112,7 +112,7 @@ const NurseProfile = () => {
     }
 
     if (loading) {
-        return <Layout><div className="flex items-center justify-center min-h-screen"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600"></div></div></Layout>
+        return <Layout><div className="flex items-center justify-center min-h-screen"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-success-600"></div></div></Layout>
     }
 
     return (
@@ -121,7 +121,7 @@ const NurseProfile = () => {
                 <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
                     <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row items-center gap-8 mb-8">
                         <div className="relative">
-                            <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-white shadow-lg bg-gray-200 flex items-center justify-center">
+                            <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-white shadow-elevation-2 bg-gray-200 flex items-center justify-center">
                                 {profileData?.photo ? (
                                     <img src={profileData.photo} alt="Avatar" className="w-full h-full object-cover" />
                                 ) : (
@@ -151,10 +151,10 @@ const NurseProfile = () => {
                         </div>
                     </motion.div>
 
-                    <Card className="shadow-xl border-0 bg-white">
+                    <Card className="shadow-elevation-2 border-0 bg-white">
                                                 <CardHeader>
                             <div className="border-b border-gray-200">
-                                <nav className="-mb-px flex space-x-8" aria-label="Tabs">
+                                <nav className="-mb-px flex gap-6 overflow-x-auto" aria-label="Tabs">
                                     <button onClick={() => setActiveTab('personal')} className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'personal' ? 'border-primary-500 text-primary-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`}>Thông tin cá nhân</button>
                                     <button onClick={() => setActiveTab('professional')} className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'professional' ? 'border-primary-500 text-primary-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`}>Thông tin nghề nghiệp</button>
                                 </nav>
