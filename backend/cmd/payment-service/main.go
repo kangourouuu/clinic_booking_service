@@ -8,6 +8,7 @@ import (
 	"backend/pkg/config"
 	dbinit "backend/pkg/db_init"
 	"backend/pkg/idempotency"
+	"backend/pkg/observability"
 	"context"
 	"net/http"
 	"os"
@@ -109,6 +110,7 @@ type paymentHandlers struct {
 
 func newRouter(h paymentHandlers) *gin.Engine {
 	r := gin.New()
+	observability.Instrument(r, "payment-service")
 	r.Use(gin.Recovery())
 
 	r.GET("/healthz", func(c *gin.Context) {

@@ -3,6 +3,7 @@ package main
 import (
 	"backend/internal/api/middleware"
 	"backend/pkg/constants"
+	"backend/pkg/observability"
 	"context"
 	"fmt"
 	"net/http"
@@ -192,6 +193,7 @@ func main() {
 	}
 
 	r := gin.New()
+	observability.Instrument(r, "api-gateway")
 	r.Use(gin.Recovery())
 	r.Use(middleware.AllowCORS())
 	r.Use(tracingAndAuthMiddleware())

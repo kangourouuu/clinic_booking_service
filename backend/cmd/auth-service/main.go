@@ -19,6 +19,7 @@ import (
 	cloudinaryutils "backend/pkg/common/utils/cloudinary_utils"
 	"backend/pkg/config"
 	dbinit "backend/pkg/db_init"
+	"backend/pkg/observability"
 	"context"
 	"net/http"
 	"os"
@@ -78,6 +79,7 @@ func main() {
 	adminH := api.NewAdminHandler(adminService)
 
 	r := gin.New()
+	observability.Instrument(r, "auth-service")
 	r.Use(gin.Recovery())
 	r.Use(middleware.AllowCORS())
 

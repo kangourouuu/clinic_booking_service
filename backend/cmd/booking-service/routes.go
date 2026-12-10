@@ -2,6 +2,7 @@ package main
 
 import (
 	"backend/internal/api/middleware"
+	"backend/pkg/observability"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -10,6 +11,7 @@ import (
 
 func newRouter(h bookingHandlers, upgrader *websocket.Upgrader, staffHub, publicHub *Hub) *gin.Engine {
 	r := gin.New()
+	observability.Instrument(r, "booking-service")
 	r.Use(gin.Recovery())
 
 	r.GET("/healthz", func(c *gin.Context) {

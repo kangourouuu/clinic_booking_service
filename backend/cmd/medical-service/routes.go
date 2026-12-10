@@ -4,6 +4,7 @@ import (
 	"backend/internal/api/middleware"
 	doctorusecase "backend/internal/usecase/doctor_usecase"
 	serviceusecase "backend/internal/usecase/service_usecase"
+	"backend/pkg/observability"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -12,6 +13,7 @@ import (
 
 func newRouter(dbClient *bun.DB, doctorUsecase doctorusecase.DoctorUsecase, bookingUsecase serviceusecase.BookingQueueUseCase) *gin.Engine {
 	r := gin.New()
+	observability.Instrument(r, "medical-service")
 	r.Use(gin.Recovery())
 	r.Use(middleware.AllowCORS())
 

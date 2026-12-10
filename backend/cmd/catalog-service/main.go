@@ -8,6 +8,7 @@ import (
 	serviceusecase "backend/internal/usecase/service_usecase"
 	"backend/pkg/config"
 	dbinit "backend/pkg/db_init"
+	"backend/pkg/observability"
 	"context"
 	"net/http"
 	"os"
@@ -58,6 +59,7 @@ func main() {
 	serviceH := servicehandler.NewServiceHandler(serviceUsecase)
 
 	r := gin.New()
+	observability.Instrument(r, "catalog-service")
 	r.Use(gin.Recovery())
 	r.Use(middleware.AllowCORS())
 

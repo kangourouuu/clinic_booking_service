@@ -1,6 +1,7 @@
 package db
 
 import (
+	"backend/pkg/observability"
 	"database/sql"
 	"fmt"
 	"time"
@@ -80,6 +81,7 @@ func (c *BunDatabaseClient) Connect() error {
 		sqldb := sql.OpenDB(pgconn)
 
 		db := bun.NewDB(sqldb, pgdialect.New())
+		db.AddQueryHook(observability.NewQueryHook())
 
 		err := db.Ping()
 		if err != nil {
