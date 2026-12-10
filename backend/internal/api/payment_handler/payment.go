@@ -6,6 +6,7 @@ import (
 	errorsresponse "backend/pkg/app_response/errors_response"
 	"io"
 	"net/http"
+	"os"
 
 	"github.com/gin-gonic/gin"
 	"github.com/sirupsen/logrus"
@@ -15,16 +16,21 @@ import (
 type PaymentHandler struct {
 	rbmqUsecase    messagequeue.RabbitMQUsecase
 	paymentUsecase paymentusecase.PaymentMethods
+	webhookSecret  string
 }
 
 func NewPaymentHandler(rbmqUsecase messagequeue.RabbitMQUsecase, paymentUsecase paymentusecase.PaymentMethods) PaymentHandler {
 	return PaymentHandler{rbmqUsecase: rbmqUsecase,
-		paymentUsecase: paymentUsecase}
+		paymentUsecase: paymentUsecase,
+		webhookSecret:  os.Getenv("STRIPE_WEBHOOK_SECRET")}
 }
 
-var webhookSecret = "your-webhook-secret-key"
-
 func (h *PaymentHandler) HandleWebHook(ctx *gin.Context) {
+	if h.webhookSecret == "" {
+		logrus.Error("STRIPE_WEBHOOK_SECRET is not configured; rejecting webhook")
+		ctx.JSON(http.StatusInternalServerError, errorsresponse.NewCustomErrResponse(http.StatusInternalServerError, "webhook is not configured"))
+		return
+	}
 	const MaxBodyBytes = int64(65536)
 	ctx.Request.Body = http.MaxBytesReader(ctx.Writer, ctx.Request.Body, MaxBodyBytes)
 	payload, err := io.ReadAll(ctx.Request.Body)
@@ -34,12 +40,10 @@ func (h *PaymentHandler) HandleWebHook(ctx *gin.Context) {
 	}
 
 	sigHeader := ctx.Request.Header.Get("Stripe-Signature")
-	event, err := webhook.ConstructEventWithOptions(payload, sigHeader, webhookSecret, webhook.ConstructEventOptions{IgnoreAPIVersionMismatch: true})
-	logrus.Print(webhookSecret)
+	event, err := webhook.ConstructEventWithOptions(payload, sigHeader, h.webhookSecret, webhook.ConstructEventOptions{IgnoreAPIVersionMismatch: true})
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, errorsresponse.NewCustomErrResponse(http.StatusBadRequest, "invalid Signature"))
 		logrus.Info(sigHeader)
-		logrus.Info(webhookSecret)
 		logrus.Error(err)
 		return
 	}
@@ -49,7 +53,7 @@ func (h *PaymentHandler) HandleWebHook(ctx *gin.Context) {
 		bookingQueuePublish, err := h.paymentUsecase.WebhookCheckAndSolving(event)
 		if err != nil {
 			ctx.JSON(http.StatusInternalServerError, errorsresponse.NewCustomErrResponse(http.StatusInternalServerError, "Failed to process payment"))
-			return 
+			return
 		}
 
 		// Only publish to RabbitMQ if it's available

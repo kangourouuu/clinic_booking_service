@@ -1,6 +1,6 @@
-import React, { lazy, Suspense } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { lazy, Suspense } from 'react'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { useAuth } from '../context/auth-context'
 
 // Components (keep these eager loaded as they're small)
 import ProtectedRoute from '../components/auth/ProtectedRoute'
@@ -50,11 +50,18 @@ const NotFound = lazy(() => import('../pages/Error/NotFound'))
 const Unauthorized = lazy(() => import('../pages/Error/Unauthorized'))
 
 // Loading fallback component
+const QueueBoardPage = lazy(() => import('../pages/Home/QueueBoardPage'))
+
 const PageLoader = () => (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 via-white to-blue-50/30">
+    <div className="min-h-screen flex items-center justify-center bg-canvas">
         <Loading />
     </div>
 )
+
+const AuthLoginRedirect = () => {
+    const location = useLocation()
+    return <Navigate to="/patient/login" state={location.state} replace />
+}
 
 const AppRoutes = () => {
     const { user } = useAuth()
@@ -64,11 +71,12 @@ const AppRoutes = () => {
             <Routes>
                 {/* Public Routes */}
                 <Route path="/" element={<HomePage />} />
+                <Route path="/queue-board" element={<QueueBoardPage />} />
 
                 {/* Auth Routes - Redirect to dashboard if already logged in */}
                 <Route
                     path="/auth/login"
-                    element={<Navigate to="/patient/login" replace />}
+                    element={<AuthLoginRedirect />}
                 />
                 <Route
                     path="/patient/login"
@@ -131,10 +139,13 @@ const AppRoutes = () => {
                             <Route path="services/category/:categoryId" element={<ServiceSubcategories />} />
                             <Route path="services/subcategory/:subcategoryId" element={<ServiceList />} />
                             <Route path="service-registration" element={<ServiceRegistration />} />
+                            <Route path="booking" element={<BookingForm />} />
+                            <Route path="booking/new" element={<BookingForm />} />
                             <Route path="booking/:serviceId" element={<BookingForm />} />
                             <Route path="bookings" element={<BookingHistory />} />
                             <Route path="medical-history" element={<MedicalHistory />} />
                             <Route path="" element={<Navigate to="dashboard" replace />} />
+                            <Route path="*" element={<NotFound />} />
                         </Routes>
                     </ProtectedRoute>
                 } />
@@ -148,6 +159,7 @@ const AppRoutes = () => {
                             <Route path="services" element={<NurseServiceManagement />} />
                             <Route path="queue" element={<PatientQueue />} />
                             <Route path="" element={<Navigate to="dashboard" replace />} />
+                            <Route path="*" element={<NotFound />} />
                         </Routes>
                     </ProtectedRoute>
                 } />
@@ -161,6 +173,7 @@ const AppRoutes = () => {
                             <Route path="schedule" element={<DoctorSchedule />} />
                             <Route path="patients" element={<PatientManagement />} />
                             <Route path="" element={<Navigate to="dashboard" replace />} />
+                            <Route path="*" element={<NotFound />} />
                         </Routes>
                     </ProtectedRoute>
                 } />
@@ -171,6 +184,7 @@ const AppRoutes = () => {
                         <Routes>
                             <Route path="dashboard" element={<AdminDashboardPage />} />
                             <Route path="" element={<Navigate to="dashboard" replace />} />
+                            <Route path="*" element={<NotFound />} />
                         </Routes>
                     </ProtectedRoute>
                 } />

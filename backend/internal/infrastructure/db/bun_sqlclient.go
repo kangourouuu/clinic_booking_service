@@ -1,6 +1,7 @@
 package db
 
 import (
+	"backend/pkg/observability"
 	"database/sql"
 	"fmt"
 	"time"
@@ -26,6 +27,7 @@ type DatabaseConnection interface {
 var DatabaseClient DatabaseConnection
 
 type DatabaseConfig struct {
+	DSN          string
 	Driver       string
 	Host         string
 	Port         int
@@ -63,8 +65,11 @@ func (c *BunDatabaseClient) Connect() error {
 		if sslMode == "" {
 			sslMode = "disable"
 		}
-		dsn := fmt.Sprintf("postgres://%s:%s@%s:%d/%s?sslmode=%s",
-			c.Username, c.Password, c.Host, c.Port, c.DB, sslMode)
+		dsn := c.DSN
+		if dsn == "" {
+			dsn = fmt.Sprintf("postgres://%s:%s@%s:%d/%s?sslmode=%s",
+				c.Username, c.Password, c.Host, c.Port, c.DB, sslMode)
+		}
 		pgconn := pgdriver.NewConnector(
 			pgdriver.WithDSN(dsn),
 			pgdriver.WithTimeout(c.Timeout),
@@ -76,6 +81,7 @@ func (c *BunDatabaseClient) Connect() error {
 		sqldb := sql.OpenDB(pgconn)
 
 		db := bun.NewDB(sqldb, pgdialect.New())
+		db.AddQueryHook(observability.NewQueryHook())
 
 		err := db.Ping()
 		if err != nil {

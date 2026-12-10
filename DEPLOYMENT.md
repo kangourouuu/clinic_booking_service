@@ -113,7 +113,7 @@ db:
   host: "ep-round-mountain-a1dg7qjn-pooler.ap-southeast-1.aws.neon.tech"
   port: 5432
   username: "neondb_owner"
-  password: "REDACTED"
+  password: "<neon-password>"
   database: "clinic_booking"
   sslmode: "require"
 ```
@@ -247,6 +247,21 @@ RABBITMQ_PASSWORD=your-password
 RABBITMQ_HOST=your-host
 RABBITMQ_PORT=5672
 ```
+
+### RabbitMQ dead-letter policy
+
+`booking_queue` is declared without dead-letter arguments so it stays compatible with brokers that already hold the queue. Dead-lettering of failed booking confirmations to `booking_dlq` therefore depends on a broker policy named `booking-dlx`.
+
+- Docker Compose and Helm load the policy automatically from `helm/clinic/files/rabbitmq/definitions.json`.
+- Managed or pre-existing brokers (for example CloudAMQP) need it applied once. Use the plain `rabbitmqctl` command, or the broker's policy UI with the same values:
+
+```bash
+rabbitmqctl set_policy booking-dlx '^booking_queue$' \
+  '{"dead-letter-exchange":"booking_dlx","dead-letter-routing-key":"booking.dlq"}' \
+  --apply-to queues
+```
+
+- Without the policy a message that fails three processing attempts is discarded instead of parked in `booking_dlq`. Nothing consumes `booking_dlq`, so alert on its depth.
 
 **Note**: The application works without Redis and RabbitMQ. They are only needed for:
 - Redis: Real-time WebSocket queue updates for nurses/doctors

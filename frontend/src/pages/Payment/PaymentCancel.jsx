@@ -1,15 +1,13 @@
-import React from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { XCircle, ArrowLeft, CreditCard } from 'lucide-react'
 import Layout from '../../components/layout/Layout'
 import { Card, CardContent } from '../../components/ui/Card'
-import Button from '../../components/ui/Button'
 
 const PaymentCancel = () => {
     return (
         <Layout>
-            <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-red-100 py-12 px-4">
+            <div className="min-h-screen bg-canvas py-12 px-4">
                 <div className="max-w-2xl mx-auto">
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
@@ -19,8 +17,8 @@ const PaymentCancel = () => {
                     >
                         {/* Cancel Icon */}
                         <div className="mb-8 flex justify-center">
-                            <div className="bg-red-100 p-6 rounded-full">
-                                <XCircle className="h-16 w-16 text-red-600" />
+                            <div className="bg-error-100 p-6 rounded-full">
+                                <XCircle className="h-16 w-16 text-error-600" />
                             </div>
                         </div>
 
@@ -53,14 +51,14 @@ const PaymentCancel = () => {
                         <div className="flex flex-col sm:flex-row gap-4 justify-center">
                             <Link
                                 to="/patient/service-registration"
-                                className="inline-flex items-center justify-center px-4 py-2 text-sm font-medium bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                className="btn-primary"
                             >
                                 <CreditCard className="h-4 w-4 mr-2" />
                                 Thử lại thanh toán
                             </Link>
                             <Link
                                 to="/patient/dashboard"
-                                className="inline-flex items-center justify-center px-4 py-2 text-sm font-medium border border-gray-300 text-gray-700 bg-white rounded-lg hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                className="btn-secondary"
                             >
                                 Về trang chủ
                             </Link>

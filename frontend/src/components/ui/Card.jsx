@@ -3,9 +3,9 @@ import { cn } from '../../utils/helpers'
 
 const Card = React.forwardRef(({ className, variant = 'default', children, ...props }, ref) => {
     const variants = {
-        default: 'bg-white shadow-soft border border-gray-100',
-        medical: 'bg-gradient-to-br from-white to-blue-50/50 shadow-medical border border-primary-100',
-        hover: 'bg-white shadow-soft border border-gray-100 hover:shadow-soft-lg hover:-translate-y-1 cursor-pointer transition-all duration-300',
+        default: 'bg-surface border border-line shadow-elevation-1',
+        medical: 'bg-surface border border-line shadow-elevation-1',
+        hover: 'bg-surface border border-line shadow-elevation-1 hover:shadow-elevation-2 cursor-pointer transition-shadow duration-base ease-out',
         glass: 'glass-medical',
     }
 
@@ -13,7 +13,7 @@ const Card = React.forwardRef(({ className, variant = 'default', children, ...pr
         <div
             ref={ref}
             className={cn(
-                'rounded-medical-lg transition-all duration-300',
+                'rounded-lg',
                 variants[variant],
                 className
             )}
@@ -38,7 +38,7 @@ const CardTitle = React.forwardRef(({ className, children, ...props }, ref) => (
     <h3
         ref={ref}
         className={cn(
-            'text-xl font-semibold leading-none tracking-tight text-gray-900 font-medical',
+            'text-xl font-semibold leading-none tracking-tight text-ink font-display',
             className
         )}
         {...props}
@@ -50,7 +50,7 @@ const CardTitle = React.forwardRef(({ className, children, ...props }, ref) => (
 const CardDescription = React.forwardRef(({ className, children, ...props }, ref) => (
     <p
         ref={ref}
-        className={cn('text-sm text-gray-600 mt-2', className)}
+        className={cn('text-sm text-ink-muted mt-2', className)}
         {...props}
     >
         {children}

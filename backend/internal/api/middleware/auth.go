@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
-	"time"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
@@ -27,7 +27,7 @@ func ValidateToken(tokenString string) (*jwt.MapClaims, error) {
 			return nil, jwt.ErrSignatureInvalid
 		}
 		return []byte(key), nil
-	})
+	}, jwt.WithExpirationRequired())
 
 	if err != nil {
 		return nil, err
@@ -35,43 +35,42 @@ func ValidateToken(tokenString string) (*jwt.MapClaims, error) {
 
 	// extract claims if token is valid
 	if claims, ok := token.Claims.(jwt.MapClaims); ok && token.Valid {
-		// check the exp
-		if float64(time.Now().Unix()) > claims["exp"].(float64) {
-			return nil, jwt.ErrTokenInvalidClaims
-		}
-
 		return &claims, nil
 	}
 
 	return nil, jwt.ErrTokenNotValidYet
 }
 
-// AuthMiddleware validates JWT tokens in Authorization header
+// AuthMiddleware validates JWT tokens in Authorization header, Cookie, or Gateway headers
 func AuthMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
-		authHeader, err := c.Cookie("clinic_token")
-		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get cookie"})
+		tokenString := ""
+
+		// 1. Check Authorization header (Bearer <token>)
+		authHeader := c.GetHeader("Authorization")
+		if authHeader != "" {
+			if strings.HasPrefix(strings.ToLower(authHeader), "bearer ") {
+				tokenString = strings.TrimSpace(authHeader[7:])
+			} else {
+				tokenString = strings.TrimSpace(authHeader)
+			}
+		}
+
+		// 2. Fallback to Cookie
+		if tokenString == "" {
+			if cookie, err := c.Cookie("clinic_token"); err == nil && cookie != "" {
+				tokenString = cookie
+			}
+		}
+
+		if tokenString == "" {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication required. No token or cookie found."})
 			c.Abort()
 			return
 		}
 
-		// if authHeader == "" {
-		// 	c.JSON(http.StatusUnauthorized, gin.H{"error": "Authorization header required"})
-		// 	c.Abort()
-		// 	return
-		// }
-
-		// check Bearer token format
-		// tokenParts := strings.Split(authHeader, " ")
-		// if len(tokenParts) != 2 || tokenParts[0] != "Bearer" {
-		// 	c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid authorization header format"})
-		// 	c.Abort()
-		// 	return
-		// }
-
 		// validate token
-		claims, err := ValidateToken(authHeader)
+		claims, err := ValidateToken(tokenString)
 		if err != nil {
 			logrus.Errorf("Token validation failed: %v", err)
 			c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid or expired token"})
@@ -145,50 +144,4 @@ func GetPatientIdFromToken(ctx *gin.Context) (string, string, error) {
 	}
 
 	return userId, role, nil
-}
-
-func AllowCORS() gin.HandlerFunc {
-	return func(ctx *gin.Context) {
-		origin := ctx.Request.Header.Get("Origin")
-		
-		// List of allowed origins
-		allowedOrigins := []string{
-			"http://localhost:3000",
-			"http://localhost:5173",
-			"https://clinic-booking-service.vercel.app",
-			os.Getenv("FRONTEND_URL"), // Allow custom frontend URL from env
-		}
-		
-		// Check if origin is allowed
-		isAllowed := false
-		for _, allowed := range allowedOrigins {
-			if origin == allowed || allowed == "" {
-				continue
-			}
-			if origin == allowed {
-				isAllowed = true
-				break
-			}
-		}
-		
-		// Set CORS headers
-		if isAllowed || origin == "" {
-			if origin != "" {
-				ctx.Writer.Header().Set("Access-Control-Allow-Origin", origin)
-			} else {
-				// For local development
-				ctx.Writer.Header().Set("Access-Control-Allow-Origin", "http://localhost:3000")
-			}
-			ctx.Writer.Header().Set("Access-Control-Allow-Credentials", "true")
-			ctx.Writer.Header().Set("Access-Control-Allow-Headers", "Content-Type, clinic_token, Authorization, Cookie")
-			ctx.Writer.Header().Set("Access-Control-Allow-Methods", "POST, GET, PUT, DELETE, OPTIONS, PATCH")
-			ctx.Writer.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
-		}
-
-		if ctx.Request.Method == "OPTIONS" {
-			ctx.AbortWithStatus(204)
-			return
-		}
-		ctx.Next()
-	}
 }

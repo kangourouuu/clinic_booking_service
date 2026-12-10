@@ -108,6 +108,9 @@ func (r *RedisClient) Get(ctx context.Context, key string) (string, error) {
 	if err == redis.Nil {
 		return "", fmt.Errorf("key %s not found", key)
 	}
+	if err != nil {
+		return "", err
+	}
 	return res, nil
 }
 

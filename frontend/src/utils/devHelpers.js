@@ -13,7 +13,7 @@
 // http://localhost:3000/auth/login?clear=true
 
 export const handleDevParams = () => {
-    if (process.env.NODE_ENV !== 'development') return
+    if (!import.meta.env.DEV) return
 
     const urlParams = new URLSearchParams(window.location.search)
 

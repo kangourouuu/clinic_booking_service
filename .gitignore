@@ -1,10 +1,19 @@
 .env
 .env.*
+!.env.example
 node_modules
 dist
 pgdata
+
 
 # Build artifacts
 backend/main
 backend/tmp
 frontend/dist
+
+# Tool directories
+.agents
+.claude
+.codegraph
+
+backend/*-service

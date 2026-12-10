@@ -1,131 +1,88 @@
-import React from 'react'
+import React, { useId } from 'react'
+import { AlertCircle } from 'lucide-react'
 import { cn } from '../../utils/helpers'
 
-const Input = React.forwardRef(({
-    className,
-    type = 'text',
-    error,
-    label,
+const controlClasses = (error, className) =>
+    cn(
+        'min-h-touch w-full rounded-md border border-line bg-surface px-4 py-2.5 text-ink placeholder-gray-500',
+        'transition-colors duration-base focus:border-brand focus:outline-none focus:ring-2 focus:ring-focus',
+        'disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500',
+        error && 'border-error-600 focus:border-error-600',
+        className
+    )
+
+const Field = ({ id, label, required, error, children }) => (
+    <div className="space-y-1.5">
+        {label && (
+            <label htmlFor={id} className="block text-sm font-medium text-gray-700">
+                {label}
+                {required && <span className="ml-1 text-error-600" aria-hidden="true">*</span>}
+            </label>
+        )}
+        {children}
+        {error && (
+            <p id={`${id}-error`} role="alert" className="flex items-center gap-1 text-sm text-error-700">
+                <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {error}
+            </p>
+        )}
+    </div>
+)
+
+const fieldProps = (id, error, required) => ({
+    id,
     required,
-    ...props
-}, ref) => {
+    'aria-invalid': error ? true : undefined,
+    'aria-describedby': error ? `${id}-error` : undefined,
+})
+
+const Input = React.forwardRef(({ className, type = 'text', error, label, required, id, ...props }, ref) => {
+    const generatedId = useId()
+    const fieldId = id || generatedId
     return (
-        <div className="space-y-2">
-            {label && (
-                <label className="block text-sm font-medium text-gray-700">
-                    {label}
-                    {required && <span className="text-error-500 ml-1">*</span>}
-                </label>
-            )}
+        <Field id={fieldId} label={label} required={required} error={error}>
             <input
+                ref={ref}
                 type={type}
-                className={cn(
-                    'w-full px-4 py-3 border-2 border-gray-200 rounded-medical bg-white text-gray-900 placeholder-gray-400',
-                    'focus:outline-none focus:ring-4 focus:ring-primary-200 focus:border-primary-400',
-                    'transition-all duration-200',
-                    'disabled:bg-gray-50 disabled:text-gray-500 disabled:cursor-not-allowed',
-                    error && 'border-error-400 focus:ring-error-200 focus:border-error-500',
-                    className
-                )}
-                ref={ref}
+                className={controlClasses(error, className)}
+                {...fieldProps(fieldId, error, required)}
                 {...props}
             />
-            {error && (
-                <p className="text-sm text-error-600 flex items-center gap-1">
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                    </svg>
-                    {error}
-                </p>
-            )}
-        </div>
+        </Field>
     )
 })
 
-const Textarea = React.forwardRef(({
-    className,
-    error,
-    label,
-    required,
-    rows = 4,
-    ...props
-}, ref) => {
+const Textarea = React.forwardRef(({ className, error, label, required, rows = 4, id, ...props }, ref) => {
+    const generatedId = useId()
+    const fieldId = id || generatedId
     return (
-        <div className="space-y-2">
-            {label && (
-                <label className="block text-sm font-medium text-gray-700">
-                    {label}
-                    {required && <span className="text-error-500 ml-1">*</span>}
-                </label>
-            )}
+        <Field id={fieldId} label={label} required={required} error={error}>
             <textarea
-                rows={rows}
-                className={cn(
-                    'w-full px-4 py-3 border-2 border-gray-200 rounded-medical bg-white text-gray-900 placeholder-gray-400',
-                    'focus:outline-none focus:ring-4 focus:ring-primary-200 focus:border-primary-400',
-                    'transition-all duration-200 resize-vertical',
-                    'disabled:bg-gray-50 disabled:text-gray-500 disabled:cursor-not-allowed',
-                    error && 'border-error-400 focus:ring-error-200 focus:border-error-500',
-                    className
-                )}
                 ref={ref}
+                rows={rows}
+                className={controlClasses(error, cn('resize-y', className))}
+                {...fieldProps(fieldId, error, required)}
                 {...props}
             />
-            {error && (
-                <p className="text-sm text-error-600 flex items-center gap-1">
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                    </svg>
-                    {error}
-                </p>
-            )}
-        </div>
+        </Field>
     )
 })
 
-const Select = React.forwardRef(({
-    className,
-    error,
-    label,
-    required,
-    children,
-    placeholder,
-    ...props
-}, ref) => {
+const Select = React.forwardRef(({ className, error, label, required, children, placeholder, id, ...props }, ref) => {
+    const generatedId = useId()
+    const fieldId = id || generatedId
     return (
-        <div className="space-y-2">
-            {label && (
-                <label className="block text-sm font-medium text-gray-700">
-                    {label}
-                    {required && <span className="text-error-500 ml-1">*</span>}
-                </label>
-            )}
+        <Field id={fieldId} label={label} required={required} error={error}>
             <select
-                className={cn(
-                    'w-full px-4 py-3 border-2 border-gray-200 rounded-medical bg-white text-gray-900',
-                    'focus:outline-none focus:ring-4 focus:ring-primary-200 focus:border-primary-400',
-                    'transition-all duration-200',
-                    'disabled:bg-gray-50 disabled:text-gray-500 disabled:cursor-not-allowed',
-                    error && 'border-error-400 focus:ring-error-200 focus:border-error-500',
-                    className
-                )}
                 ref={ref}
+                className={controlClasses(error, className)}
+                {...fieldProps(fieldId, error, required)}
                 {...props}
             >
-                {placeholder && (
-                    <option value="">{placeholder}</option>
-                )}
+                {placeholder && <option value="">{placeholder}</option>}
                 {children}
             </select>
-            {error && (
-                <p className="text-sm text-error-600 flex items-center gap-1">
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                    </svg>
-                    {error}
-                </p>
-            )}
-        </div>
+        </Field>
     )
 })
 
