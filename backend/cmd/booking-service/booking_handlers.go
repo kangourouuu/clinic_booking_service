@@ -26,6 +26,7 @@ type bookingHandlers struct {
 	bookingUsecase serviceusecase.BookingQueueUseCase
 	locker         distributed_lock.Locker
 	redisClient    redis.RedisClient
+	boardCache     boardCache
 }
 
 type createBookingRequest struct {
@@ -116,7 +117,7 @@ func (h bookingHandlers) create(c *gin.Context) {
 	}
 
 	if h.redisClient.Client != nil {
-		_ = h.redisClient.Publish(c.Request.Context(), constants.CHANNEL_REDIS, "created")
+		_ = h.redisClient.PublishQueueUpdate(c.Request.Context(), "created")
 	}
 
 	c.JSON(http.StatusCreated, response.NewCustomSuccessResponse(http.StatusCreated, bq, "Booking created successfully"))

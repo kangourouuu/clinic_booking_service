@@ -3,7 +3,6 @@ package messagequeue
 import (
 	dtoqueue "backend/internal/domain/dto/queue"
 	"backend/internal/domain/patient"
-	"backend/pkg/constants"
 	"context"
 	"encoding/json"
 
@@ -70,7 +69,7 @@ func (rbmq *rabbitMQUsecase) publishQueueUpdate(ctx context.Context) {
 	if rbmq.redis.Client == nil {
 		return
 	}
-	if err := rbmq.redis.Publish(ctx, constants.CHANNEL_REDIS, "updated"); err != nil {
-		logrus.Warnf("Publish to %s channel failed: %v", constants.CHANNEL_REDIS, err)
+	if err := rbmq.redis.PublishQueueUpdate(ctx, "updated"); err != nil {
+		logrus.Warnf("Queue update publish failed: %v", err)
 	}
 }

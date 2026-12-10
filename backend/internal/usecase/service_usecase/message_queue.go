@@ -5,6 +5,7 @@ import (
 	persistence "backend/internal/infrastructure/persistence/service_repository"
 	"backend/pkg/common/pagination"
 	"context"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
@@ -12,6 +13,7 @@ import (
 
 type BookingQueueUseCase interface {
 	GetBookingQueues(ctx context.Context, pagination *pagination.Pagination) ([]*dtoqueue.BookingQueueResponse, error)
+	GetBoardQueues(ctx context.Context, from, to time.Time, limit int) ([]*dtoqueue.BookingQueueResponse, error)
 	GetHistoryQueuesByPatientId(ctx context.Context, pagination *pagination.Pagination, patientId uuid.UUID) ([]*dtoqueue.BookingQueueResponse, error)
 	GetDetailsBookingByQueueId(ctx context.Context, queueId int) (*dtoqueue.BookingQueueResponse, error)
 	UpdateBookingStatus(ctx context.Context, queueId int, status string) error
@@ -38,6 +40,15 @@ func (s *bookingQueueUseCase) GetBookingQueues(ctx context.Context, pagination *
 	bq := dtoqueue.ConvertToListResponse(resp)
 
 	return bq, nil
+}
+
+func (s *bookingQueueUseCase) GetBoardQueues(ctx context.Context, from, to time.Time, limit int) ([]*dtoqueue.BookingQueueResponse, error) {
+	resp, err := s.bqRepo.GetBoardQueues(ctx, from, to, limit)
+	if err != nil {
+		logrus.Errorf("Usecase layer: %v", err)
+		return nil, err
+	}
+	return dtoqueue.ConvertToListResponse(resp), nil
 }
 
 func (s *bookingQueueUseCase) GetHistoryQueuesByPatientId(ctx context.Context, pagination *pagination.Pagination, patientId uuid.UUID) ([]*dtoqueue.BookingQueueResponse, error) {

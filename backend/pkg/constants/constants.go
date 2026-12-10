@@ -7,7 +7,8 @@ const (
 
 // Redis
 const (
-	CHANNEL_REDIS = "queue:update"
+	CHANNEL_REDIS      = "queue:update"
+	QueueBoardCacheKey = "queue:board:v1"
 )
 
 // HTTP Headers for Identity Propagation & Tracing

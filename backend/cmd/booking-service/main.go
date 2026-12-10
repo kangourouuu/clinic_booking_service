@@ -81,6 +81,9 @@ func main() {
 		locker:         locker,
 		redisClient:    redisClient,
 	}
+	if redisClient.Client != nil {
+		handlers.boardCache = &redisClient
+	}
 	r := newRouter(handlers, newWebSocketUpgrader(), staffHub, publicHub)
 
 	srv := &http.Server{

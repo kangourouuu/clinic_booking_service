@@ -14,6 +14,7 @@ import (
 type BookingQueuueRepository interface {
 	Create(ctx context.Context, bq *patient.BookingQueue) error
 	GetAllBookingQueues(ctx context.Context, pagination *pagination.Pagination) ([]*patient.BookingQueue, error)
+	GetBoardQueues(ctx context.Context, from, to time.Time, limit int) ([]*patient.BookingQueue, error)
 	GetHistoryQueuesByPatientId(ctx context.Context, pagination *pagination.Pagination, patientId uuid.UUID) ([]*patient.BookingQueue, error)
 	GetDetailsBookingByQueueId(ctx context.Context, queueId int) (*patient.BookingQueue, error)
 	UpdateBookingStatus(ctx context.Context, queueId int, status string) error
