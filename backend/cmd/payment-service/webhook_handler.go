@@ -100,21 +100,32 @@ func (h paymentHandlers) bookingMessageForEvent(event stripe.Event) (*dtoqueue.B
 	}
 }
 
+type bookingMessagePublisher func(ctx context.Context, message *dtoqueue.BookingQueuePublish) error
+
 func (h paymentHandlers) publishBookingMessage(ctx context.Context, message *dtoqueue.BookingQueuePublish) error {
-	if h.rabbitMQClient == nil {
+	if h.bookingPublisher == nil {
 		return errRabbitMQUnavailable
 	}
+	return h.bookingPublisher(ctx, message)
+}
 
-	conn, err := h.rabbitMQClient.GetConnection()
-	if err != nil {
-		return err
+func rabbitMQBookingPublisher(client *rabbitmq.RabbitMQClient) bookingMessagePublisher {
+	return func(ctx context.Context, message *dtoqueue.BookingQueuePublish) error {
+		if client == nil {
+			return errRabbitMQUnavailable
+		}
+
+		conn, err := client.GetConnection()
+		if err != nil {
+			return err
+		}
+
+		ch, err := client.GetChannel(conn)
+		if err != nil {
+			return err
+		}
+		defer func() { _ = client.CloseChannel(ch) }()
+
+		return client.PublishWithContext(ctx, ch, message, rabbitmq.QueueName)
 	}
-
-	ch, err := h.rabbitMQClient.GetChannel(conn)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = h.rabbitMQClient.CloseChannel(ch) }()
-
-	return h.rabbitMQClient.PublishWithContext(ctx, ch, message, rabbitmq.QueueName)
 }

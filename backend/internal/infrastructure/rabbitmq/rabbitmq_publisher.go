@@ -17,20 +17,13 @@ func (rbmq *RabbitMQClient) PublishWithContext(ctx context.Context, ch *amqp.Cha
 		return fmt.Errorf("failed to marshal data: %w", err)
 	}
 
-	err = ch.PublishWithContext(
-		ctx,
-		"",
-		queueName,
-		false,
-		false,
-		persistentJSON(body),
-	)
+	err = publishConfirmed(ctx, ch, "", queueName, body)
 	if err != nil {
 		logrus.Errorf("Failed to publish message to queue %s: %v", queueName, err)
 		return fmt.Errorf("failed to publish message to queue %s: %w", queueName, err)
 	}
 
-	logrus.Infof("Successfully published message to queue %s", queueName)
+	logrus.Infof("Broker confirmed message on queue %s", queueName)
 	return nil
 }
 
@@ -41,20 +34,13 @@ func (rbmq *RabbitMQClient) PublishToExchange(ctx context.Context, ch *amqp.Chan
 		return fmt.Errorf("failed to marshal data: %w", err)
 	}
 
-	err = ch.PublishWithContext(
-		ctx,
-		exchangeName,
-		routingKey,
-		false,
-		false,
-		persistentJSON(body),
-	)
+	err = publishConfirmed(ctx, ch, exchangeName, routingKey, body)
 	if err != nil {
 		logrus.Errorf("Failed to publish message to exchange %s: %v", exchangeName, err)
 		return fmt.Errorf("failed to publish message to exchange %s: %w", exchangeName, err)
 	}
 
-	logrus.Infof("Successfully published message to exchange %s (%s)", exchangeName, routingKey)
+	logrus.Infof("Broker confirmed message on exchange %s (%s)", exchangeName, routingKey)
 	return nil
 }
 

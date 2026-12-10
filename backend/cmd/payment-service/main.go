@@ -4,7 +4,6 @@ import (
 	"backend/internal/api/middleware"
 	"backend/internal/infrastructure/db"
 	persistence "backend/internal/infrastructure/persistence/service_repository"
-	"backend/internal/infrastructure/rabbitmq"
 	paymentusecase "backend/internal/usecase/payment_usecase"
 	"backend/pkg/config"
 	dbinit "backend/pkg/db_init"
@@ -58,16 +57,16 @@ func main() {
 	}
 
 	handlers := paymentHandlers{
-		serviceRepo:    persistence.NewServiceRepository(dbClient),
-		bookingLookup:  bunBookingQueueLookup{db: dbClient},
-		eventStore:     idempotency.NewEventStore(dbClient),
-		paymentUsecase: paymentusecase.NewPaymentMethods(),
-		rabbitMQClient: rabbitMQClient,
-		webhookSecret:  webhookSecret,
-		refundPayment:  issueStripeRefund,
-		refunds:        bunBookingRefundRecorder{db: dbClient},
-		deadlines:      bunPaymentDeadlineClaimer{db: dbClient},
-		createSession:  createStripeCheckoutSession,
+		serviceRepo:      persistence.NewServiceRepository(dbClient),
+		bookingLookup:    bunBookingQueueLookup{db: dbClient},
+		eventStore:       idempotency.NewEventStore(dbClient),
+		paymentUsecase:   paymentusecase.NewPaymentMethods(),
+		bookingPublisher: rabbitMQBookingPublisher(rabbitMQClient),
+		webhookSecret:    webhookSecret,
+		refundPayment:    issueStripeRefund,
+		refunds:          bunBookingRefundRecorder{db: dbClient},
+		deadlines:        bunPaymentDeadlineClaimer{db: dbClient},
+		createSession:    createStripeCheckoutSession,
 	}
 
 	r := newRouter(handlers)
@@ -96,16 +95,16 @@ func main() {
 }
 
 type paymentHandlers struct {
-	serviceRepo    persistence.ServiceRepository
-	bookingLookup  bookingQueueLookup
-	eventStore     idempotency.EventStore
-	paymentUsecase paymentusecase.PaymentMethods
-	rabbitMQClient *rabbitmq.RabbitMQClient
-	webhookSecret  string
-	refundPayment  refundIssuer
-	refunds        bookingRefundRecorder
-	deadlines      paymentDeadlineClaimer
-	createSession  checkoutSessionCreator
+	serviceRepo      persistence.ServiceRepository
+	bookingLookup    bookingQueueLookup
+	eventStore       idempotency.EventStore
+	paymentUsecase   paymentusecase.PaymentMethods
+	bookingPublisher bookingMessagePublisher
+	webhookSecret    string
+	refundPayment    refundIssuer
+	refunds          bookingRefundRecorder
+	deadlines        paymentDeadlineClaimer
+	createSession    checkoutSessionCreator
 }
 
 func newRouter(h paymentHandlers) *gin.Engine {
